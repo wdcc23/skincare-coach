@@ -776,10 +776,10 @@
   <main class="page" id="page-me">
     <details class="card feedback-card feedback-fold" id="feedbackCard">
       <summary><span><span class="t">哪里别扭？直接说</span>
-      <span class="d" style="display:block">点开写两句，邮件发给我。</span></span>
+      <span class="d" style="display:block">点开写两句，点提交就发给我。</span></span>
       <span class="chev">›</span></summary>
       <div class="feedback-body">
-      <p class="sub">哪儿不顺手就说哪儿。选一下、打个分，点下面按钮发邮件，我照着改。</p>
+      <p class="sub">哪儿不顺手就说哪儿。选一下、打个分，点提交，我微信上就能收到，照着改。</p>
 
       <div class="sec-label"><span class="dot"></span>是哪种问题（能多选）</div>
       <div class="chips" id="fbTypeChips"></div>
@@ -795,17 +795,14 @@
       <input class="fb-input" id="fbContact" type="text" maxlength="60" placeholder="微信号（不填也行，填了我能回你）">
 
       <div class="fb-actions">
-        <a class="primary-btn" id="fbEmailBtn" href="mailto:wdcc1314520@gmail.com">发邮件给作者</a>
-        <p class="fb-email-hint">点一下会打开你的邮箱，内容都填好了，你点发送就行。</p>
-        <div class="fb-sub-row">
-          <button class="ghost-btn" id="fbCopyBtn" type="button">复制，自己发微信也行</button>
-        </div>
+        <button class="primary-btn" id="fbSubmitBtn" type="button">提交反馈</button>
+        <p class="fb-email-hint" id="fbSubmitHint">点提交就发到我微信了，不用跳出去。</p>
         <div class="fb-small-row">
+          <button class="ghost-btn" id="fbCopyBtn" type="button">复制，自己发微信也行</button>
           <button class="ghost-btn" id="fbShareBtn" type="button">直接分享出去</button>
-          <button class="ghost-btn" id="fbGithubBtn" type="button">去 GitHub 留一句</button>
         </div>
       </div>
-      <p class="fb-privacy">点「发邮件给作者」会打开你的邮箱，写了啥你都看得见，你点发送，它才发出去。后面会自动带上你选的用法、颜色和记了几天，方便我看。照片和每天记了啥不会带。</p>
+      <p class="fb-privacy">点提交，会把你上面写的内容发给作者。后面会自动带上你选的用法、颜色和记了几天，方便我看。照片和每天记了啥不会带。</p>
 
       <h3>我之前说过的</h3>
       <div id="fbHistory"></div>
@@ -2029,7 +2026,7 @@
       var head=[];
       if(f.types&&f.types.length) head.push(f.types.join("、"));
       if(f.rating) head.push(f.rating+" 星");
-      var viaLabel=f.via==="email"?"已打开邮件":f.via;
+      var viaLabel=f.via==="wechat-push"?"已提交":f.via==="email"?"已打开邮件":f.via;
       return '<div class="fb-item"><div><b>'+esc(head.join(" · ")||"反馈")+'</b>'+
         '<span class="fb-status">记下了，等我改</span></div>'+
         '<div class="fb-meta">'+esc(f.date||"")+(viaLabel?" · "+esc(viaLabel):"")+'</div>'+
@@ -2082,13 +2079,42 @@
   }
   $("fbText").addEventListener("input",function(){ fbDraft.text=this.value; });
   $("fbContact").addEventListener("input",function(){ fbDraft.contact=this.value; });
-  $("fbEmailBtn").addEventListener("click",function(e){
-    var fb=buildFeedback();
-    if(!fb){ e.preventDefault(); return; }
-    this.href="mailto:wdcc1314520@gmail.com?subject="+
-      encodeURIComponent(fb.subject)+"&body="+encodeURIComponent(fb.text);
-    recordFeedback(fb.entry,"email");
-    toast("打开邮箱了，点发送就行。");
+  var fbSubmitting=false;
+  $("fbSubmitBtn").addEventListener("click",function(){
+    if(fbSubmitting) return;
+    var fb=buildFeedback(); if(!fb) return;
+    var btn=this, hint=$("fbSubmitHint"), oldText=btn.textContent;
+    fbSubmitting=true; btn.disabled=true; btn.textContent="提交中…";
+    var body=new URLSearchParams();
+    body.set("title",fb.subject);
+    body.set("desp",fb.text.replace(/\n/g,"\n\n"));
+    var url="https://sctapi.ftqq.com/SCT514358T1pw3jeUrNXelKQYVgc0vjJde.send";
+    function done(ok){
+      fbSubmitting=false; btn.disabled=false;
+      if(ok){
+        recordFeedback(fb.entry,"wechat-push");
+        btn.textContent="收到啦，谢谢你";
+        if(hint) hint.textContent="已经发到我微信了，我看到就改。";
+        toast("收到啦，谢谢你。");
+        setTimeout(function(){ btn.textContent=oldText; },3000);
+      }else{
+        btn.textContent=oldText;
+        if(hint) hint.textContent="没发出去，点下面复制发微信也行。";
+        toast("没发出去，点下面复制发微信也行。");
+      }
+    }
+    fetch(url,{method:"POST",mode:"cors",body:body}).then(function(r){
+      if(r && r.ok===false) throw new Error("http "+r.status);
+      done(true);
+    }).catch(function(){
+      /* 跨域被拦时用 no-cors 再试一次：发得出去，只是读不到回执 */
+      var body2=new URLSearchParams();
+      body2.set("title",fb.subject);
+      body2.set("desp",fb.text.replace(/\n/g,"\n\n"));
+      fetch(url,{method:"POST",mode:"no-cors",body:body2}).then(function(){
+        done(true);
+      }).catch(function(){ done(false); });
+    });
   });
   $("fbCopyBtn").addEventListener("click",function(){
     var fb=buildFeedback(); if(!fb) return;
@@ -2108,14 +2134,6 @@
       recordFeedback(fb.entry,"已分享");
       toast("发出去了，谢了。");
     }).catch(function(){ /* 用户取消分享，不记录、不报错 */ });
-  });
-  $("fbGithubBtn").addEventListener("click",function(){
-    var fb=buildFeedback(); if(!fb) return;
-    var url="https://github.com/wdcc23/skincare-coach/issues/new?title="+
-      encodeURIComponent(fb.title)+"&body="+encodeURIComponent(fb.text);
-    recordFeedback(fb.entry,"已打开 GitHub 议题");
-    window.open(url,"_blank");
-    toast("打开了。看一眼没问题，点提交就行。");
   });
   $("fbFab").addEventListener("click",goFeedback);
 
