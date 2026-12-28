@@ -232,6 +232,36 @@
   .reset-row{margin-top:16px;text-align:center}
   .reset-btn{background:none;border:none;color:var(--muted);font-size:13px;text-decoration:underline;
     cursor:pointer;min-height:44px;padding:0 16px;font-family:inherit}
+  /* 用户反馈 */
+  .feedback-card{border:2px solid var(--accent2);background:linear-gradient(180deg,var(--accent-soft),var(--card))}
+  .feedback-card h2{font-size:19px}
+  .stars{display:flex;gap:6px;margin:6px 0 2px}
+  .star{border:none;background:transparent;cursor:pointer;font-size:34px;line-height:1;
+    color:var(--line);padding:4px 2px;font-family:inherit}
+  .star[aria-pressed="true"]{color:#e8a93d}
+  .fb-input{width:100%;border:1.5px solid var(--line);border-radius:15px;background:var(--card);
+    color:var(--ink);font-size:15px;font-family:inherit;padding:12px 14px;margin-top:10px}
+  textarea.fb-input{min-height:96px;resize:vertical}
+  .fb-actions{display:grid;gap:10px;margin-top:14px}
+  .fb-actions .primary-btn{min-height:56px;font-size:16px}
+  .fb-sub-row{display:flex;gap:10px;flex-wrap:wrap}
+  .fb-sub-row>*{flex:1}
+  .fb-privacy{color:var(--muted);font-size:13px;margin-top:12px}
+  .fb-item{border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;margin-top:10px;background:var(--card)}
+  .fb-item .fb-meta{color:var(--muted);font-size:12px;margin-top:3px}
+  .fb-item .fb-status{display:inline-block;font-size:11px;font-weight:800;color:var(--accent);
+    background:var(--accent-soft);border-radius:99px;padding:2px 9px;margin-left:7px;vertical-align:1px}
+  .fb-item .fb-body{font-size:14px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+  .fb-entry{width:100%;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);
+    display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .fb-entry .t{font-weight:800;font-size:16px}
+  .fb-entry .d{color:var(--muted);font-size:13px;margin-top:2px}
+  .fb-entry .arrow{color:var(--accent);font-size:20px;font-weight:800;flex:none}
+  .fb-fab{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:25;
+    border:none;border-radius:99px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:800;
+    color:#fff;background:linear-gradient(135deg,var(--hero1),var(--hero2));
+    padding:12px 18px;box-shadow:0 10px 24px rgba(0,0,0,.20);min-height:48px}
+  .fb-fab:active{transform:scale(.97)}
   /* 底部导航 */
   .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;
     background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);
@@ -332,6 +362,12 @@
       <div id="adviceList"></div>
       <p class="sub" style="margin-top:14px">以上为护肤科普，不构成诊断或处方。具体产品请看说明书；标注「需遵医嘱」的成分请先咨询皮肤科医生。痘痘严重、疼痛、囊肿硬块反复或可能留疤时，请及时就医。</p>
     </section>
+
+    <button class="card fb-entry" id="fbEntryToday" type="button">
+      <span><span class="t">哪里不好用？告诉我，我来改</span>
+      <span class="d" style="display:block">点这里写反馈，复制后发微信给作者就行。</span></span>
+      <span class="arrow">›</span>
+    </button>
   </main>
 
   <!-- ============ 趋势 ============ -->
@@ -399,6 +435,36 @@
 
   <!-- ============ 我的 ============ -->
   <main class="page" id="page-me">
+    <section class="card feedback-card" id="feedbackCard">
+      <h2>哪里不好用？告诉我，我来改</h2>
+      <p class="sub">你的反馈会直接决定下一版改什么。选一选、打个分，再复制发微信给作者就行。</p>
+
+      <div class="sec-label"><span class="dot"></span>反馈类型（可多选）</div>
+      <div class="chips" id="fbTypeChips"></div>
+
+      <div class="sec-label"><span class="dot"></span>满意度</div>
+      <div class="stars" id="fbStars" role="group" aria-label="满意度评分"></div>
+      <p class="sec-hint" id="fbStarHint">点星星打分，1 星最不满意，5 星很满意。</p>
+
+      <div class="sec-label"><span class="dot"></span>快捷标签（点选填入）</div>
+      <div class="chips" id="fbTagChips"></div>
+
+      <textarea class="fb-input" id="fbText" maxlength="500" placeholder="具体说说：哪里不好用、想要什么功能……（选填）"></textarea>
+      <input class="fb-input" id="fbContact" type="text" maxlength="60" placeholder="联系方式（选填，如微信号，方便作者回访）">
+
+      <div class="fb-actions">
+        <button class="primary-btn" id="fbCopyBtn" type="button">复制反馈，发微信给作者</button>
+        <div class="fb-sub-row">
+          <button class="ghost-btn" id="fbShareBtn" type="button">分享反馈</button>
+          <button class="ghost-btn" id="fbGithubBtn" type="button">去 GitHub 提议题</button>
+        </div>
+      </div>
+      <p class="fb-privacy">隐私说明：反馈<b>不会自动上传</b>，只有你主动复制、分享或提交议题时才会发出去；自动附带的只有赛道、主题、连续天数和页面版本，不含照片和打卡明细。联系方式选填。</p>
+
+      <h3>我提过的反馈</h3>
+      <div id="fbHistory"></div>
+    </section>
+
     <section class="card">
       <h2>我的赛道</h2>
       <p class="sub">选一条最贴合你的，页面文案、默认流程和打卡选项会跟着变。</p>
@@ -471,6 +537,7 @@
   </div>
 </nav>
 
+<button class="fb-fab" id="fbFab" type="button" aria-label="写反馈">💬 反馈</button>
 <div class="toast" id="toast"></div>
 <canvas id="shareCanvas" width="750" height="1000" hidden></canvas>
 
@@ -479,6 +546,7 @@
   "use strict";
   var KEY = "skin-coach-v1";
   var SITE = "https://wdcc23.github.io/skincare-coach/";
+  var VERSION = "2026-12-29";
 
   /* ---------- 赛道 ---------- */
   var TRACKS = {
@@ -567,6 +635,7 @@
     if(!Array.isArray(d.products)) d.products=[];
     if(!d.likes || typeof d.likes!=="object") d.likes={};
     if(typeof d.shareCount!=="number") d.shareCount=0;
+    if(!Array.isArray(d.feedbacks)) d.feedbacks=[];
     return d;
   }
   var state = load();
@@ -1140,7 +1209,7 @@
       toast("卡片已生成，可长按预览图保存。");
     }
   }
-  function copyText(text,okMsg){
+  function copyText(text,okMsg,onOk){
     function fallback(){
       var ta=document.createElement("textarea");
       ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
@@ -1148,10 +1217,11 @@
       var ok=false;
       try{ ok=document.execCommand("copy"); }catch(e){}
       ta.remove();
-      toast(ok?okMsg:"复制失败，请长按链接手动复制。");
+      toast(ok?okMsg:"复制失败，请长按手动复制。");
+      if(ok && onOk) onOk();
     }
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); },fallback);
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); if(onOk) onOk(); },fallback);
     }else fallback();
   }
 
@@ -1222,6 +1292,147 @@
       });
     });
   }
+
+  /* ---------- 用户反馈 ---------- */
+  var FB_TYPES=["不好用","想要新功能","内容不对","页面太丑","打卡太麻烦","其他"];
+  var FB_TAGS=["想要提醒","痘痘类型不够","分享不好用","想要拍照对比","流程太复杂","想要搭子互动"];
+  var fbDraft={types:{},tags:{},rating:0,text:"",contact:""};
+  var STAR_HINTS=["点星星打分，1 星最不满意，5 星很满意。",
+    "1 星：很不满意，告诉我哪里最难受。","2 星：不太满意。",
+    "3 星：一般般，还有提升空间。","4 星：挺满意，小问题说说。",
+    "5 星：很满意！也欢迎提新想法。"];
+
+  function renderFeedback(){
+    var tc=$("fbTypeChips"); tc.innerHTML="";
+    FB_TYPES.forEach(function(t){
+      tc.appendChild(chipBtn(t,!!fbDraft.types[t],"",function(btn){
+        toggleIn(fbDraft.types,t,btn);
+      }));
+    });
+    var sc=$("fbStars"); sc.innerHTML="";
+    for(var i=1;i<=5;i++){
+      (function(n){
+        var b=document.createElement("button");
+        b.type="button"; b.className="star"; b.textContent="★";
+        b.setAttribute("aria-label",n+" 星");
+        b.setAttribute("aria-pressed",fbDraft.rating>=n?"true":"false");
+        b.addEventListener("click",function(){
+          fbDraft.rating=(fbDraft.rating===n?0:n);
+          renderFeedback();
+        });
+        sc.appendChild(b);
+      })(i);
+    }
+    $("fbStarHint").textContent=STAR_HINTS[fbDraft.rating]||STAR_HINTS[0];
+    var gc=$("fbTagChips"); gc.innerHTML="";
+    FB_TAGS.forEach(function(t){
+      gc.appendChild(chipBtn(t,!!fbDraft.tags[t],"",function(btn){
+        var mark="【"+t+"】";
+        if(fbDraft.tags[t]){
+          delete fbDraft.tags[t];
+          fbDraft.text=fbDraft.text.replace(mark,"").replace(/\s{2,}/g," ").trim();
+        }else{
+          fbDraft.tags[t]=true;
+          fbDraft.text=(fbDraft.text?fbDraft.text.replace(/\s+$/,"")+" ":"")+mark;
+        }
+        btn.setAttribute("aria-pressed",fbDraft.tags[t]?"true":"false");
+        $("fbText").value=fbDraft.text;
+      }));
+    });
+    if($("fbText").value!==fbDraft.text) $("fbText").value=fbDraft.text;
+    if($("fbContact").value!==fbDraft.contact) $("fbContact").value=fbDraft.contact;
+    $("fbShareBtn").hidden=!navigator.share;
+    renderFbHistory();
+  }
+  function renderFbHistory(){
+    var box=$("fbHistory");
+    if(!state.feedbacks.length){
+      box.innerHTML='<p class="empty">还没有提过反馈。上面写一条，复制发给作者，这里会留一份记录。</p>';
+      return;
+    }
+    box.innerHTML=state.feedbacks.map(function(f,i){
+      var head=[];
+      if(f.types&&f.types.length) head.push(f.types.join("、"));
+      if(f.rating) head.push(f.rating+" 星");
+      return '<div class="fb-item"><div><b>'+esc(head.join(" · ")||"反馈")+'</b>'+
+        '<span class="fb-status">已记录，待作者处理</span></div>'+
+        '<div class="fb-meta">'+esc(f.date||"")+(f.via?" · "+esc(f.via):"")+'</div>'+
+        (f.text?'<div class="fb-body">'+esc(f.text)+'</div>':"")+
+        '<div style="margin-top:10px"><button class="del-btn" type="button" data-fb-del="'+i+'">删除这条</button></div></div>';
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll("[data-fb-del]"),function(b){
+      b.addEventListener("click",function(){
+        state.feedbacks.splice(+b.getAttribute("data-fb-del"),1);
+        save(); renderFbHistory();
+        toast("已删除这条反馈记录。");
+      });
+    });
+  }
+  function buildFeedback(){
+    fbDraft.text=$("fbText").value.trim();
+    fbDraft.contact=$("fbContact").value.trim();
+    var types=FB_TYPES.filter(function(t){return fbDraft.types[t];});
+    if(!types.length && !fbDraft.rating && !fbDraft.text){
+      toast("先选个类型、打个分，或写一句话吧。");
+      return null;
+    }
+    var lines=["【护肤教练用户反馈】"];
+    if(types.length) lines.push("类型："+types.join("、"));
+    if(fbDraft.rating) lines.push("满意度："+"★".repeat(fbDraft.rating)+"☆".repeat(5-fbDraft.rating)+"（"+fbDraft.rating+"/5）");
+    if(fbDraft.text) lines.push("反馈："+fbDraft.text);
+    if(fbDraft.contact) lines.push("联系方式："+fbDraft.contact);
+    lines.push("——");
+    lines.push("赛道："+track().name+"｜主题："+THEMES[state.profile.theme].name+
+      "｜连续打卡："+streak()+" 天｜页面版本："+VERSION);
+    return {
+      text:lines.join("\n"),
+      title:"[反馈] "+(types.join("、")||"用户反馈")+(fbDraft.rating?" · "+fbDraft.rating+"星":""),
+      entry:{types:types,rating:fbDraft.rating,text:fbDraft.text,
+        date:keyOf(new Date()),via:""}
+    };
+  }
+  function recordFeedback(entry,via){
+    entry.via=via;
+    state.feedbacks.unshift(entry);
+    if(state.feedbacks.length>50) state.feedbacks.length=50;
+    save(); renderFbHistory();
+  }
+  function goFeedback(){
+    switchPage("me");
+    var card=$("feedbackCard");
+    if(card && card.scrollIntoView) card.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  $("fbText").addEventListener("input",function(){ fbDraft.text=this.value; });
+  $("fbContact").addEventListener("input",function(){ fbDraft.contact=this.value; });
+  $("fbCopyBtn").addEventListener("click",function(){
+    var fb=buildFeedback(); if(!fb) return;
+    copyText(fb.text,"反馈已复制，去微信粘贴发给作者吧。",function(){
+      recordFeedback(fb.entry,"已复制");
+    });
+  });
+  $("fbShareBtn").addEventListener("click",function(){
+    var fb=buildFeedback(); if(!fb) return;
+    if(!navigator.share){
+      copyText(fb.text,"反馈已复制，去微信粘贴发给作者吧。",function(){
+        recordFeedback(fb.entry,"已复制");
+      });
+      return;
+    }
+    navigator.share({title:fb.title,text:fb.text}).then(function(){
+      recordFeedback(fb.entry,"已分享");
+      toast("反馈已分享，谢谢你！");
+    }).catch(function(){ /* 用户取消分享，不记录、不报错 */ });
+  });
+  $("fbGithubBtn").addEventListener("click",function(){
+    var fb=buildFeedback(); if(!fb) return;
+    var url="https://github.com/wdcc23/skincare-coach/issues/new?title="+
+      encodeURIComponent(fb.title)+"&body="+encodeURIComponent(fb.text);
+    recordFeedback(fb.entry,"已打开 GitHub 议题");
+    window.open(url,"_blank");
+    toast("已打开 GitHub，确认内容后点提交即可。");
+  });
+  $("fbEntryToday").addEventListener("click",goFeedback);
+  $("fbFab").addEventListener("click",goFeedback);
 
   /* ---------- 导航 ---------- */
   function switchPage(name){
@@ -1321,7 +1532,7 @@
   $("resetBtn").addEventListener("click",function(){
     if(!resetArmed){
       resetArmed=true;
-      this.textContent="确定要清空全部打卡记录吗？再点一次确认（赛道、主题和产品架会保留）";
+      this.textContent="确定要清空全部打卡记录吗？再点一次确认（赛道、主题、产品架和我提过的反馈会保留）";
       var btn=this;
       resetTimer=setTimeout(function(){
         resetArmed=false; btn.textContent="清空全部打卡记录，重新开始";
@@ -1340,7 +1551,7 @@
     renderHeadStats(); renderCheck();
     renderChart(); renderFreq(); renderMiles(); renderReview(); renderHist();
     renderBuddy(); renderBadges();
-    renderTracks(); renderThemes(); renderProducts();
+    renderTracks(); renderThemes(); renderProducts(); renderFeedback();
   }
 
   $("prodDate").value=todayKey;
