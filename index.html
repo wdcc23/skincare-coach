@@ -374,6 +374,11 @@
   .photo-item img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
   .photo-item .pd{font-size:12px;font-weight:700;padding:7px 3px}
   .photo-item[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+  .flow-photo-preview{margin-top:16px}
+  .flow-photo-preview img{width:100%;max-height:44vh;object-fit:cover;border-radius:20px;border:1px solid var(--line);display:block}
+  .flow-photo-note{text-align:center;color:var(--muted);font-size:14px;margin:10px 0 0}
+  .flow-photo-actions .ghost-btn{min-height:60px;font-size:17px;border-radius:18px}
+  .flow-photo-actions button:disabled{opacity:.55}
   .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
   .compare-grid figure{margin:0}.compare-grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px;border:1px solid var(--line)}
   .compare-grid figcaption{text-align:center;color:var(--muted);font-size:13px;font-weight:700;margin-top:6px}
@@ -442,7 +447,7 @@
     <section class="card" id="todayAction">
       <div id="todayTodo">
         <h2 id="todayTodoTitle">今天还没点</h2>
-        <p class="sub">点几下就行，不用打字。</p>
+        <p class="sub">点几下就行，不用打字。最后能顺手拍张照留底，不拍也行。</p>
         <button class="big-cta" id="startCheckBtn" type="button">点一下，今天记好了</button>
       </div>
       <div id="todayDone" hidden>
@@ -498,9 +503,9 @@
 
     <section class="card" data-seg-panel="photos" hidden>
       <h2>拍一张，留个底</h2>
-      <p class="sub">不用天天拍，一周拍一次就够。站在同一个地方、开同一盏灯，脸的变化才看得出来。</p>
+      <p class="sub">不用天天拍，一周拍一次就够。打卡时拍的也会出现在这里。站在同一个地方、开同一盏灯，脸的变化才看得出来。</p>
       <p class="sub"><b>照片只存在这台手机里，不上传。</b>清浏览器数据会一起没了，重要的自己另存一份。</p>
-      <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
+      <input id="photoInput" type="file" accept="image/*" hidden>
       <button class="big-cta" id="photoAddBtn" type="button">拍一张 / 选一张照片</button>
       <p class="sub" id="photoHint">点两张照片，就能左右放一起比。</p>
       <div class="compare-grid" id="photoCompare" hidden></div>
@@ -713,6 +718,23 @@
       </div>
     </div>
 
+    <div class="flow-step" data-step="6" hidden>
+      <p class="flow-q">拍一张留底？</p>
+      <p class="flow-hint">站在镜子前，同一个地方、同一盏灯拍。几周后跟今天放一起比，才看得出变化。<b>照片只存你手机，不上传。</b>不想拍，直接跳过，不耽误打卡。</p>
+      <input id="flowPhotoInput" type="file" accept="image/*" hidden>
+      <div class="flow-photo-preview" id="flowPhotoPreview" hidden>
+        <img id="flowPhotoImg" alt="今天拍的照片">
+        <p class="flow-photo-note" id="flowPhotoNote"></p>
+      </div>
+      <div class="entry-list flow-photo-actions">
+        <button class="big-cta" id="flowPhotoBtn" type="button">📷 拍照 / 选照片</button>
+        <button class="big-cta" id="flowPhotoDone" type="button" hidden>存好了，记好了 ✓</button>
+        <button class="ghost-btn" id="flowPhotoSkip" type="button">今天先不拍</button>
+        <button class="ghost-btn" id="flowPhotoRetake" type="button" hidden>重拍一张</button>
+        <button class="ghost-btn" id="flowPhotoDelete" type="button" hidden>删掉这张</button>
+      </div>
+    </div>
+
     <div class="flow-step" data-step="5" hidden>
       <div class="celebrate" id="celebrateBox">
         <div class="brand-celebrate" role="img" aria-label="庆祝插图"></div>
@@ -773,7 +795,7 @@
         <div class="brand-celebrate" role="img" aria-label="庆祝插图"></div>
         <div class="medal-big" style="font-size:40px">🌱</div>
         <h2>行了，就这么简单</h2>
-        <p class="praise">每天回来点几下，不用写小作文。先陪你走完这 28 天，看看脸到底啥时候闹、啥时候稳。</p>
+        <p class="praise">每天回来点几下，不用写小作文。打卡最后能顺手拍张照留底，不想拍跳过就行。先陪你走完这 28 天，看看脸到底啥时候闹、啥时候稳。</p>
         <button class="big-cta" id="onboardStart" type="button">记第一天</button>
       </div>
     </div>
@@ -817,7 +839,7 @@
   try{ var __bv=getComputedStyle(document.documentElement).getPropertyValue("--brand-icon"); var __bm=__bv.match(/url\("?(data:[^")]+)"?\)/); if(__bm){ window.__brandImg=new Image(); window.__brandImg.src=__bm[1]; } }catch(e){}
   var KEY = "skin-coach-v1";
   var SITE = "https://wdcc23.github.io/skincare-coach/";
-  var VERSION = "2026-12-29";
+  var VERSION = "2026-12-29.2";
 
   /* ---------- 赛道 ---------- */
   var TRACKS = {
@@ -1043,7 +1065,7 @@
     if(dayNo<=7) return {say:"第一周就一件事：别乱换东西。",
       why:"今晚还是老流程。想买新精华先放购物车，过两天再看还想不想要。"};
     if(dayNo<=14) return {say:"记到第二周了，脸没大变化也别灰心。",
-      why:"去照片页拍一张，跟第一周比。镜子天天看不出来，照片放一起才看得清。"};
+      why:"打卡时顺手拍一张，跟第一周比。镜子天天看不出来，照片在趋势页放一起才看得清。"};
     if(dayNo<=21) return {say:"都三周了，回头翻翻记录吧。",
       why:"看看长痘前一天你都在干啥：熬夜、吃辣，还是刚换了东西。找到一个，就先改那一个。"};
     if(dayNo<=28) return {say:"快记满 28 天了，先别换全套。",
@@ -1323,7 +1345,7 @@
   function renderMiles(){
     var ci=cycleInfo();
     var defs=[
-      {day:7,name:"记满一周",msg:"一周了。去拍张照片留底，过阵子拿来比。" },
+      {day:7,name:"记满一周",msg:"一周了。打卡时拍一张留底，过阵子拿来比。" },
       {day:14,name:"记到一半",msg:"两周了。翻翻记录，看看长痘前一天你总在干啥。" },
       {day:28,name:"记满一轮",msg:"28 天记满。下一轮只改一件事，别全换。" }
     ];
@@ -1950,7 +1972,7 @@
   function renderPhotos(){
     var grid=$("photoGrid"); if(!grid) return;
     if(!photoItems.length){
-      grid.innerHTML='<div class="empty-illus" role="img" aria-label="插图"></div><p class="empty" style="text-align:center">还没拍。站在镜子前，同一个地方、同一盏灯，拍一张就行。</p>';
+      grid.innerHTML='<div class="empty-illus" role="img" aria-label="插图"></div><p class="empty" style="text-align:center">还没拍。打卡到最后一步就能顺手拍，或者在这里拍一张。站在镜子前，同一个地方、同一盏灯就行。</p>';
     }else{
       grid.innerHTML=photoItems.map(function(ph){
         var on=photoSelected.indexOf(ph.id)>=0;
@@ -1989,19 +2011,32 @@
     $("photoDeleteBtn").hidden=!photoSelected.length;
     $("photoDeleteBtn").textContent=photoSelected.length>1?"删掉选中的 "+photoSelected.length+" 张":"删掉选中的照片";
   }
-  $("photoAddBtn").addEventListener("click",function(){ $("photoInput").click(); });
-  $("photoInput").addEventListener("change",function(){
-    var file=this.files&&this.files[0]; this.value="";
-    if(!file) return;
-    toast("正在存照片，别关页面。");
-    compressPhoto(file).then(function(dataUrl){
+  /* 趋势页和打卡流程共用：压缩后只存本机，按今天日期标记 */
+  function savePhotoFile(file){
+    return compressPhoto(file).then(function(dataUrl){
       var item={id:"p"+Date.now()+"-"+Math.random().toString(36).slice(2,8),
         date:todayKey,dataUrl:dataUrl,createdAt:new Date().toISOString()};
       return photoPut(item).then(function(){
         photoItems=[item].concat(photoItems.filter(function(x){return x.id!==item.id;}));
         renderPhotos();
-        toast("存好了，只在这台手机里。");
+        return item;
       });
+    });
+  }
+  function removePhotos(ids){
+    return photoDelete(ids).then(function(){
+      photoItems=photoItems.filter(function(x){return ids.indexOf(x.id)<0;});
+      photoSelected=photoSelected.filter(function(id){return ids.indexOf(id)<0;});
+      renderPhotos();
+    });
+  }
+  $("photoAddBtn").addEventListener("click",function(){ $("photoInput").click(); });
+  $("photoInput").addEventListener("change",function(){
+    var file=this.files&&this.files[0]; this.value="";
+    if(!file) return;
+    toast("正在存照片，别关页面。");
+    savePhotoFile(file).then(function(){
+      toast("存好了，只在这台手机里。");
     }).catch(function(){
       toast("这张没存上。可能是照片太大，或者手机空间满了。删几张旧照片再试。");
     });
@@ -2009,9 +2044,7 @@
   $("photoDeleteBtn").addEventListener("click",function(){
     if(!photoSelected.length) return;
     var ids=photoSelected.slice();
-    photoDelete(ids).then(function(){
-      photoItems=photoItems.filter(function(x){return ids.indexOf(x.id)<0;});
-      photoSelected=[]; renderPhotos();
+    removePhotos(ids).then(function(){
       toast("删了。删掉就找不回来了。");
     }).catch(function(){ toast("没删掉，再试一次。"); });
   });
@@ -2068,6 +2101,7 @@
   /* 供自动验证调用，不影响页面使用 */
   window.__skinCoachTest={buildICS:buildICS,ingredientConflicts:ingredientConflicts,
     photoLoad:photoLoad,photoPut:photoPut,photoDelete:photoDelete,
+    savePhotoFile:savePhotoFile,removePhotos:removePhotos,
     getPhotos:function(){return photoItems.slice();},compressPhoto:compressPhoto};
 
 
@@ -2129,8 +2163,34 @@
     {id:"red",face:"🥵",t:"脱皮发红",d:"干、痒、刺痛，脸在抗议"}
   ];
   var flowStep=1, flowAdvancing=false;
+  var flowPhotoId=null, flowPhotoBusy=false; /* 这次打卡刚拍的照片；6=拍照步，5=庆祝页 */
   function flowSteps(){
-    return draft.skinStatus==="good" ? [1,3,4,5] : [1,2,3,4,5];
+    return draft.skinStatus==="good" ? [1,3,4,6,5] : [1,2,3,4,6,5];
+  }
+  function todayPhotos(){
+    return photoItems.filter(function(x){return x.date===todayKey;});
+  }
+  function renderFlowPhoto(){
+    var mine=flowPhotoId?photoItems.filter(function(x){return x.id===flowPhotoId;})[0]:null;
+    var todays=todayPhotos();
+    var existing=!mine&&todays.length?todays[0]:null;
+    var show=mine||existing;
+    $("flowPhotoPreview").hidden=!show;
+    if(show) $("flowPhotoImg").src=show.dataUrl;
+    $("flowPhotoNote").textContent = mine
+      ? "存好了，只在这台手机里。趋势页「照片」里能跟以前的放一起比。"
+      : (existing ? "今天已经拍过一张了，就是这张。不用再拍，想再拍一张也行，旧的不会被盖掉。" : "");
+    $("flowPhotoBtn").hidden=!!mine;
+    $("flowPhotoBtn").textContent=existing?"再拍一张":"📷 拍照 / 选照片";
+    $("flowPhotoDone").hidden=!mine;
+    $("flowPhotoSkip").hidden=!!mine;
+    $("flowPhotoSkip").textContent=existing?"就用今天这张，记好了 ✓":"今天先不拍";
+    $("flowPhotoRetake").hidden=!mine;
+    $("flowPhotoDelete").hidden=!mine;
+    ["flowPhotoBtn","flowPhotoDone","flowPhotoSkip","flowPhotoRetake","flowPhotoDelete"].forEach(function(id){
+      $(id).disabled=flowPhotoBusy;
+    });
+    if(flowPhotoBusy) $("flowPhotoBtn").textContent="正在存照片，别关页面…";
   }
   function buildStatus(){
     var box=$("statusGrid"); box.innerHTML="";
@@ -2168,14 +2228,16 @@
     }).join("");
     $("flowFoot").hidden = flowStep===5;
     $("flowBack").hidden = idx===0;
-    $("flowSkip").hidden = flowStep===1;
-    $("flowNext").textContent = flowStep===4 ? "记好了 ✓" : "接着来";
+    $("flowSkip").hidden = flowStep===1 || flowStep===6;
+    $("flowNext").hidden = flowStep===6; /* 拍照步用步内大按钮：拍或不拍，都一步到位 */
+    $("flowNext").textContent = "接着来";
+    if(flowStep===6) renderFlowPhoto();
     $("flowSheet").scrollTop=0;
   }
   function flowGo(dir){
     var steps=flowSteps();
     var idx=steps.indexOf(flowStep);
-    if(dir>0 && flowStep===4){ finishFlow(); return; }
+    if(dir>0 && flowStep===6){ finishFlow(); return; }
     idx=Math.max(0,Math.min(steps.length-1,idx+dir));
     flowStep=steps[idx];
     if(flowStep===2) buildCheckForm();
@@ -2190,7 +2252,7 @@
     if(wasNew && ci.count===14) return {medal:"🌙",title:"记到一半了",
       praise:"两周了。去翻翻记录，长痘前一天你总在干啥，心里大概有数了。"};
     if(wasNew && ci.count===7) return {medal:"⭐",title:"记满一周了",
-      praise:"去拍张照片留底。下一周还是老流程，别换东西。"};
+      praise:"下一周还是老流程，别换东西。照片一周留一张，几周后放一起比。"};
     if(rec.breakout) return {medal:"💪",title:"长痘也记了，行",
       praise:"今晚别挤，别换新东西。洗脸保湿就睡。小抄里写了你这种今晚咋处理。"};
     if(s>=3) return {medal:"🔥",title:"连着 "+s+" 天了",
@@ -2217,8 +2279,15 @@
     setTimeout(function(){ box.hidden=true; box.innerHTML=""; },3600);
   }
   function finishFlow(){
+    if(flowPhotoBusy) return;
     var result=saveCheck();
+    var photoId=flowPhotoId||(todayPhotos().length?todayPhotos()[0].id:null);
+    if(photoId && state.records[todayKey]){
+      state.records[todayKey].photoId=photoId; save();
+    }
     var p=praiseText(result.rec,result.wasNew);
+    if(flowPhotoId && cycleInfo().count===7 && result.wasNew)
+      p.praise="照片也留底了。下一周还是老流程，别换东西。";
     $("celebrateMedal").textContent=p.medal;
     $("celebrateTitle").textContent=p.title;
     $("celebratePraise").textContent=p.praise;
@@ -2233,7 +2302,7 @@
     editing=!!isEdit;
     if(!draft.skinStatus) draft.skinStatus="";
     buildStatus(); buildCheckForm();
-    flowStep=1; flowAdvancing=false;
+    flowStep=1; flowAdvancing=false; flowPhotoId=null; flowPhotoBusy=false;
     $("flowSheet").hidden=false;
     renderFlow();
   }
@@ -2247,6 +2316,38 @@
     if(flowStep===1 && !draft.skinStatus){ toast("先点一个，今天脸咋样。"); return; }
     flowGo(1);
   });
+  /* 打卡拍照步：可选，绝不强制 */
+  $("flowPhotoBtn").addEventListener("click",function(){ if(!flowPhotoBusy) $("flowPhotoInput").click(); });
+  $("flowPhotoRetake").addEventListener("click",function(){ if(!flowPhotoBusy) $("flowPhotoInput").click(); });
+  $("flowPhotoInput").addEventListener("change",function(){
+    var file=this.files&&this.files[0]; this.value="";
+    if(!file || flowPhotoBusy) return; /* 取消选照片就当没事发生 */
+    flowPhotoBusy=true; renderFlowPhoto();
+    var oldId=flowPhotoId;
+    savePhotoFile(file).then(function(item){
+      flowPhotoId=item.id; flowPhotoBusy=false;
+      renderFlowPhoto();
+      toast("存好了，只在这台手机里。");
+      if(oldId && oldId!==item.id) removePhotos([oldId]).catch(function(){});
+    }).catch(function(){
+      flowPhotoBusy=false; renderFlowPhoto();
+      toast("这张没存上。可能是照片太大，或者手机空间满了。不拍也行，直接记好了。");
+    });
+  });
+  $("flowPhotoDelete").addEventListener("click",function(){
+    if(!flowPhotoId || flowPhotoBusy) return;
+    var id=flowPhotoId;
+    flowPhotoBusy=true; renderFlowPhoto();
+    removePhotos([id]).then(function(){
+      flowPhotoId=null; flowPhotoBusy=false; renderFlowPhoto();
+      toast("删了。");
+    }).catch(function(){
+      flowPhotoBusy=false; renderFlowPhoto();
+      toast("没删掉，再试一次。");
+    });
+  });
+  $("flowPhotoSkip").addEventListener("click",function(){ finishFlow(); });
+  $("flowPhotoDone").addEventListener("click",function(){ finishFlow(); });
   $("celebrateHome").addEventListener("click",function(){ closeFlow(); switchPage("today"); });
   $("celebrateAdvice").addEventListener("click",function(){ closeFlow(); openAdvice(); });
   $("celebrateShare").addEventListener("click",function(){ closeFlow(); switchPage("buddy"); shareCard(); });
