@@ -276,6 +276,89 @@
     font-size:15px;font-weight:700;opacity:0;transition:all .3s;pointer-events:none;z-index:30;
     max-width:90vw;text-align:center}
   .toast.show{transform:translate(-50%,0);opacity:1}
+
+  /* ===== 重构：一页一件事 / 傻瓜式 / 情绪价值 ===== */
+  .wrap{padding:24px 18px 36px}
+  .card{border-radius:26px;padding:22px;margin-bottom:16px}
+  .hero{padding:26px 22px;border-radius:30px}
+  .hero .num{font-size:64px}
+  .greeting{font-size:15px;color:var(--muted);margin:0 0 2px;font-weight:600}
+  .big-cta{width:100%;min-height:68px;border:none;border-radius:22px;margin-top:6px;
+    background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;
+    font-size:21px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:var(--shadow)}
+  .big-cta:active{transform:scale(.99)}
+  .today-status{text-align:center;color:var(--muted);font-size:15px;margin:14px 4px 4px}
+  .entry-list{display:grid;gap:12px;margin-top:16px}
+  .chip{min-height:54px;font-size:16px;padding:12px 20px}
+  .step{min-height:56px;font-size:16px}
+  /* 全屏流程 / 抽屉 / 引导 */
+  .sheet{position:fixed;inset:0;z-index:40;background:linear-gradient(180deg,var(--bg2),var(--bg) 320px);
+    overflow-y:auto;padding:20px 18px calc(28px + env(safe-area-inset-bottom,0px))}
+  .sheet-inner{max-width:640px;margin:0 auto}
+  .sheet-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .sheet-head h2{font-size:24px;flex:1}
+  .icon-btn{width:48px;height:48px;flex:none;border:1.5px solid var(--line);border-radius:50%;
+    background:var(--card);color:var(--ink);font-size:19px;cursor:pointer;font-family:inherit}
+  .flow-progress{height:10px;border-radius:99px;background:var(--chip);overflow:hidden;margin:14px 0 8px}
+  .flow-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--hero1),var(--hero2));
+    border-radius:99px;transition:width .35s ease}
+  .flow-dots{display:flex;gap:8px;justify-content:center;margin:10px 0 4px}
+  .flow-dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+  .flow-dots i.on{background:var(--accent);transform:scale(1.25)}
+  .flow-q{font-size:26px;font-weight:800;line-height:1.35;margin:18px 2px 6px}
+  .flow-hint{color:var(--muted);font-size:15px;margin:0 2px 20px}
+  .status-grid{display:grid;gap:14px}
+  .status-opt{display:flex;align-items:center;gap:16px;text-align:left;width:100%;min-height:88px;
+    border:2px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);
+    padding:18px 20px;cursor:pointer;font-family:inherit;box-shadow:var(--shadow)}
+  .status-opt .face{font-size:42px;line-height:1;flex:none}
+  .status-opt .t{font-size:20px;font-weight:800}
+  .status-opt .d{color:var(--muted);font-size:14px;margin-top:3px}
+  .status-opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);
+    box-shadow:0 0 0 2px var(--accent) inset}
+  .flow-foot{display:flex;gap:12px;margin-top:28px}
+  .flow-foot .ghost-btn{flex:1;min-height:60px;font-size:17px;border-radius:18px}
+  .flow-foot .primary-btn{flex:2;min-height:60px;font-size:18px;border-radius:18px}
+  .flow-step{animation:fade .25s ease}
+  /* 完成庆祝 */
+  .celebrate{text-align:center;padding:26px 6px 6px;position:relative}
+  .celebrate .medal-big{font-size:76px;line-height:1.1;animation:pop .6s ease}
+  @keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .celebrate h2{font-size:28px;margin:12px 0 6px}
+  .celebrate .praise{font-size:17px;color:var(--muted);margin:0 auto 8px;max-width:420px}
+  .celebrate .summary{background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:16px 18px;text-align:left;font-size:15px;margin:18px 0;box-shadow:var(--shadow)}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+  .confetti i{position:absolute;top:-16px;width:10px;height:16px;border-radius:3px;opacity:.95;
+    animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(680deg);opacity:.7}}
+  /* 趋势分段 */
+  .segmented{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--chip);
+    border:1px solid var(--line);border-radius:18px;padding:6px;margin-bottom:16px}
+  .segmented button{border:none;background:transparent;color:var(--muted);font-family:inherit;
+    font-size:15px;font-weight:800;min-height:50px;border-radius:13px;cursor:pointer}
+  .segmented button[aria-selected="true"]{background:var(--card);color:var(--accent);box-shadow:var(--shadow)}
+  /* 引导 */
+  .onboard-card{display:flex;align-items:center;gap:16px;text-align:left;width:100%;min-height:92px;
+    border:2px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);
+    padding:18px 20px;cursor:pointer;font-family:inherit;box-shadow:var(--shadow);margin-bottom:14px}
+  .onboard-card .face{font-size:40px;flex:none}
+  .onboard-card .t{font-size:20px;font-weight:800}
+  .onboard-card .d{color:var(--muted);font-size:14px;margin-top:3px}
+  .onboard-card[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);
+    box-shadow:0 0 0 2px var(--accent) inset}
+  .skip-link{display:block;margin:18px auto 0;background:none;border:none;color:var(--muted);
+    font-size:15px;text-decoration:underline;cursor:pointer;min-height:48px;font-family:inherit}
+  /* 反馈折叠 */
+  details.feedback-fold{padding:0;overflow:hidden}
+  details.feedback-fold summary{list-style:none;cursor:pointer;padding:20px 22px;min-height:64px;
+    display:flex;justify-content:space-between;align-items:center;gap:12px}
+  details.feedback-fold summary::-webkit-details-marker{display:none}
+  details.feedback-fold summary .t{font-size:19px;font-weight:800}
+  details.feedback-fold summary .d{color:var(--muted);font-size:13px;margin-top:2px}
+  details.feedback-fold summary .chev{color:var(--accent);font-size:20px;font-weight:800;transition:transform .2s}
+  details.feedback-fold[open] summary .chev{transform:rotate(90deg)}
+  .feedback-body{padding:0 22px 22px}
   @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -284,6 +367,7 @@
 
   <header class="head">
     <div>
+      <p class="greeting" id="greeting">你好呀</p>
       <h1 id="appTitle">护肤教练</h1>
       <p class="sub" id="appSlogan">每天 10 秒，坚持比猛药重要。</p>
       <span class="track-pill" id="trackPill">女生精致护肤</span>
@@ -314,53 +398,26 @@
       <p class="why" id="coachWhy"></p>
     </section>
 
-    <section class="card" id="checkCard">
-      <div class="check-head">
-        <h2>今日打卡</h2>
-        <span class="hint">点一点，不用打字</span>
+    <section class="card" id="todayAction">
+      <div id="todayTodo">
+        <h2 id="todayTodoTitle">今天还没打卡</h2>
+        <p class="sub">就几下点选，不用打字，一分钟搞定。</p>
+        <button class="big-cta" id="startCheckBtn" type="button">开始今日打卡</button>
       </div>
-      <div id="checkForm">
-        <div class="sec-label"><span class="dot"></span>今天的皮肤状态</div>
-        <p class="sec-hint">起了什么样的痘痘？有的点亮，没有就跳过。点选后下面会出现对应的基础缓解科普。</p>
-        <div class="chips" id="acneChips"></div>
-
-        <div class="sec-label"><span class="dot"></span>主要长在哪里</div>
-        <p class="sec-hint">可多选，帮你回头看部位规律。</p>
-        <div class="chips" id="areaChips"></div>
-
-        <div class="sec-label"><span class="dot"></span>严重程度</div>
-        <p class="sec-hint">按今天最明显的感受选。</p>
-        <div class="seg" id="severitySeg"></div>
-
-        <div class="sec-label"><span class="dot"></span>今天有没有这些情况</div>
-        <p class="sec-hint">可能的诱因，有的点亮，没有就直接完成。</p>
-        <div class="chips" id="triggerChips"></div>
-
-        <div class="sec-label"><span class="dot"></span>早晚流程</div>
-        <p class="sec-hint" id="routineHint">按你的赛道生成的默认流程，做完一步点一步。</p>
-        <div class="routine-cols">
-          <div class="routine-box"><h4>☀ 早上</h4><div id="routineAm"></div></div>
-          <div class="routine-box"><h4>☾ 晚上</h4><div id="routinePm"></div></div>
-        </div>
-
-        <button class="done-btn" id="doneBtn" type="button">完成打卡</button>
+      <div id="todayDone" hidden>
+        <h2>今天打卡完成 ✓</h2>
+        <p class="sub" id="pickedText"></p>
+        <button class="big-cta" id="shareBtn1" type="button">生成分享卡片</button>
+        <p class="today-status">想改记录？点下面「改一下」重新走一遍就行。</p>
       </div>
-      <div id="checkDone" class="done-state" hidden>
-        <div class="big">今天打卡完成 ✓</div>
-        <p class="picked" id="pickedText"></p>
-        <div class="btn-row">
-          <button class="primary-btn" id="shareBtn1" type="button">生成分享卡片</button>
-          <button class="ghost-btn" id="editBtn" type="button">改一下今天的记录</button>
-        </div>
+      <div class="entry-list">
+        <button class="card fb-entry" id="adviceEntryBtn" type="button" style="margin:0">
+          <span><span class="t">痘痘缓解小抄</span>
+          <span class="d" style="display:block">按痘痘类型看简单清理和基础科普，不用翻来翻去。</span></span>
+          <span class="arrow">›</span>
+        </button>
+        <button class="ghost-btn" id="editBtn" type="button" hidden>改一下今天的记录</button>
       </div>
-    </section>
-
-    <section class="card comfort" id="comfortCard" hidden>
-      <h2>今天爆痘了，先别慌</h2>
-      <p>爆痘不等于前面的坚持白费了。痘痘从形成到冒出来要好几天，今天冒的这颗，多半是几天前的事，不是你今天做错了什么。</p>
-      <p>今天只做三件事：<b>别挤、别临时换新产品、按原来的流程走完</b>。下面是针对你标注的痘痘类型的基础科普，照着温和处理，别叠加猛药。</p>
-      <div id="adviceList"></div>
-      <p class="sub" style="margin-top:14px">以上为护肤科普，不构成诊断或处方。具体产品请看说明书；标注「需遵医嘱」的成分请先咨询皮肤科医生。痘痘严重、疼痛、囊肿硬块反复或可能留疤时，请及时就医。</p>
     </section>
 
     <button class="card fb-entry" id="fbEntryToday" type="button">
@@ -372,7 +429,13 @@
 
   <!-- ============ 趋势 ============ -->
   <main class="page" id="page-trend">
-    <section class="card">
+    <div class="segmented" id="trendSeg" role="tablist" aria-label="趋势切换">
+      <button type="button" data-seg="chart" aria-selected="true">趋势</button>
+      <button type="button" data-seg="dist" aria-selected="false">分布</button>
+      <button type="button" data-seg="review" aria-selected="false">复盘</button>
+      <button type="button" data-seg="miles" aria-selected="false">里程碑</button>
+    </div>
+    <section class="card" data-seg-panel="chart">
       <h2>进步趋势<span class="sample-tag" id="sampleTag" hidden>示例数据</span></h2>
       <p class="sub" id="chartSub">最近 28 天：柱子是当天记录的诱因个数，红点是爆痘日。</p>
       <div class="chart-box" id="chartBox"></div>
@@ -382,7 +445,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section class="card" data-seg-panel="dist" hidden>
       <h2>痘痘类型分布</h2>
       <p class="sub">最近 28 天你标注过的类型，看看哪种最常出现。</p>
       <div class="freq" id="acneFreq"></div>
@@ -390,18 +453,18 @@
       <div class="freq" id="areaFreq"></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-seg-panel="miles" hidden>
       <h2>里程碑</h2>
       <div class="miles" id="miles"></div>
       <p class="mile-msg" id="mileMsg"></p>
     </section>
 
-    <section class="card review">
+    <section class="card review" data-seg-panel="review" hidden>
       <h2>本周复盘</h2>
       <div id="reviewBody"></div>
     </section>
 
-    <section class="card" id="histCard" hidden>
+    <section class="card" id="histCard" data-seg-panel="miles" hidden>
       <h2>最近记录</h2>
       <ul class="hist" id="histList"></ul>
     </section>
@@ -435,8 +498,11 @@
 
   <!-- ============ 我的 ============ -->
   <main class="page" id="page-me">
-    <section class="card feedback-card" id="feedbackCard">
-      <h2>哪里不好用？告诉我，我来改</h2>
+    <details class="card feedback-card feedback-fold" id="feedbackCard">
+      <summary><span><span class="t">哪里不好用？告诉我，我来改</span>
+      <span class="d" style="display:block">点开写反馈，复制后发微信给作者就行。</span></span>
+      <span class="chev">›</span></summary>
+      <div class="feedback-body">
       <p class="sub">你的反馈会直接决定下一版改什么。选一选、打个分，再复制发微信给作者就行。</p>
 
       <div class="sec-label"><span class="dot"></span>反馈类型（可多选）</div>
@@ -463,7 +529,8 @@
 
       <h3>我提过的反馈</h3>
       <div id="fbHistory"></div>
-    </section>
+      </div>
+    </details>
 
     <section class="card">
       <h2>我的赛道</h2>
@@ -515,6 +582,120 @@
     </footer>
   </main>
 </div>
+
+
+<!-- ============ 分步打卡 ============ -->
+<div class="sheet" id="flowSheet" hidden role="dialog" aria-label="今日打卡">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <button class="icon-btn" id="flowClose" type="button" aria-label="关闭打卡">✕</button>
+      <h2>今日打卡</h2>
+      <span class="sub" id="flowStepLabel">第 1 步</span>
+    </div>
+    <div class="flow-progress"><i id="flowBar" style="width:20%"></i></div>
+    <div class="flow-dots" id="flowDots"></div>
+
+    <div class="flow-step" data-step="1">
+      <p class="flow-q">今天皮肤怎么样？</p>
+      <p class="flow-hint">选最接近的一个就行，选错了后面能改。</p>
+      <div class="status-grid" id="statusGrid"></div>
+    </div>
+
+    <div class="flow-step" data-step="2" hidden>
+      <p class="flow-q">是什么样的痘痘？</p>
+      <p class="flow-hint">有的点亮，可多选。不确定就跳过，不影响打卡。</p>
+      <div class="chips" id="acneChips"></div>
+      <div class="sec-label" style="margin-top:26px"><span class="dot"></span>主要长在哪里</div>
+      <p class="sec-hint">可多选，帮你回头看部位规律。</p>
+      <div class="chips" id="areaChips"></div>
+      <div class="sec-label" style="margin-top:26px"><span class="dot"></span>严重程度</div>
+      <p class="sec-hint">按今天最明显的感受选。</p>
+      <div class="seg" id="severitySeg"></div>
+    </div>
+
+    <div class="flow-step" data-step="3" hidden>
+      <p class="flow-q">今天发生了什么？</p>
+      <p class="flow-hint">可能的诱因，有的点亮。都没有就直接下一步。</p>
+      <div class="chips" id="triggerChips"></div>
+    </div>
+
+    <div class="flow-step" data-step="4" hidden>
+      <p class="flow-q">早晚流程做了吗？</p>
+      <p class="flow-hint" id="routineHint">做完一步点一步，没做的空着就行。</p>
+      <div class="routine-cols">
+        <div class="routine-box"><h4>☀ 早上</h4><div id="routineAm"></div></div>
+        <div class="routine-box"><h4>☾ 晚上</h4><div id="routinePm"></div></div>
+      </div>
+    </div>
+
+    <div class="flow-step" data-step="5" hidden>
+      <div class="celebrate" id="celebrateBox">
+        <div class="medal-big" id="celebrateMedal">🎉</div>
+        <h2 id="celebrateTitle">打卡完成！</h2>
+        <p class="praise" id="celebratePraise"></p>
+        <div class="summary" id="celebrateSummary"></div>
+        <div class="entry-list">
+          <button class="big-cta" id="celebrateShare" type="button">生成分享卡片</button>
+          <button class="ghost-btn" id="celebrateAdvice" type="button" style="min-height:56px">看痘痘缓解小抄</button>
+          <button class="ghost-btn" id="celebrateHome" type="button" style="min-height:56px">回首页</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-foot" id="flowFoot">
+      <button class="ghost-btn" id="flowBack" type="button">上一步</button>
+      <button class="ghost-btn" id="flowSkip" type="button">跳过</button>
+      <button class="primary-btn" id="flowNext" type="button">下一步</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 缓解小抄 ============ -->
+<div class="sheet" id="adviceSheet" hidden role="dialog" aria-label="痘痘缓解小抄">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <button class="icon-btn" id="adviceClose" type="button" aria-label="关闭小抄">✕</button>
+      <h2>痘痘缓解小抄</h2>
+    </div>
+    <p class="flow-hint">先别慌，爆痘不等于坚持白费。点你的痘痘类型，看简单清理和基础科普。</p>
+    <div class="chips" id="advicePicker"></div>
+    <div id="adviceList" style="margin-top:8px"></div>
+    <p class="sub" style="margin-top:16px">以上为护肤科普，不构成诊断或处方。具体产品请看说明书；标注「需遵医嘱」的成分请先咨询皮肤科医生。维A酸类孕妇禁用。痘痘严重、疼痛、囊肿硬块反复或可能留疤时，请及时就医。</p>
+    <button class="big-cta" id="adviceDone" type="button" style="margin-top:18px">知道了</button>
+  </div>
+</div>
+
+<!-- ============ 首次引导 ============ -->
+<div class="sheet" id="onboardSheet" hidden role="dialog" aria-label="欢迎">
+  <div class="sheet-inner">
+    <div class="flow-progress"><i id="onboardBar" style="width:33%"></i></div>
+    <div class="flow-dots" id="onboardDots"></div>
+    <div class="flow-step" data-ostep="1">
+      <p class="flow-q">欢迎来到护肤教练 👋</p>
+      <p class="flow-hint">先选一条最贴合你的赛道，页面和流程会自动配好。以后在「我的」里随时能换。</p>
+      <div id="onboardTracks"></div>
+    </div>
+    <div class="flow-step" data-ostep="2" hidden>
+      <p class="flow-q">挑一个喜欢的样子</p>
+      <p class="flow-hint">点一下就换好，之后也能在「我的」里改。</p>
+      <div class="themes" id="onboardThemes" style="grid-template-columns:1fr 1fr"></div>
+    </div>
+    <div class="flow-step" data-ostep="3" hidden>
+      <div class="celebrate">
+        <div class="medal-big">🌱</div>
+        <h2>准备好了！</h2>
+        <p class="praise">每天点几下就行，不用打字。坚持比猛药重要，我陪你走完第一个 28 天。</p>
+        <button class="big-cta" id="onboardStart" type="button">开始第一次打卡</button>
+      </div>
+    </div>
+    <div class="flow-foot" id="onboardFoot">
+      <button class="ghost-btn" id="onboardBack" type="button">上一步</button>
+      <button class="primary-btn" id="onboardNext" type="button">下一步</button>
+    </div>
+    <button class="skip-link" id="onboardSkip" type="button">先跳过，直接进去看看</button>
+  </div>
+</div>
+<div class="confetti" id="confetti" hidden></div>
 
 <nav class="tabbar" aria-label="主导航">
   <div class="tabbar-inner">
@@ -636,6 +817,7 @@
     if(!d.likes || typeof d.likes!=="object") d.likes={};
     if(typeof d.shareCount!=="number") d.shareCount=0;
     if(!Array.isArray(d.feedbacks)) d.feedbacks=[];
+    if(typeof d.profile.onboarded!=="boolean") d.profile.onboarded=false;
     return d;
   }
   var state = load();
@@ -713,7 +895,7 @@
   var draft = null, editing = false;
   function freshDraft(){
     var rec = state.records[todayKey];
-    var d = {triggers:{},acne:{},areas:{},severity:0,am:{},pm:{},legacyBreakout:false};
+    var d = {triggers:{},acne:{},areas:{},severity:0,am:{},pm:{},legacyBreakout:false,skinStatus:""};
     if(rec){
       (rec.triggers||[]).forEach(function(id){ d.triggers[id]=true; });
       (rec.acneTypes||[]).forEach(function(id){ d.acne[id]=true; });
@@ -724,6 +906,7 @@
         (rec.routine.pm||[]).forEach(function(s){ d.pm[s]=true; });
       }
       if(rec.breakout && !(rec.acneTypes&&rec.acneTypes.length) && !rec.severity) d.legacyBreakout=true;
+      d.skinStatus = rec.skinStatus || (isBreakout(rec) ? "breakout" : "good");
     }
     return d;
   }
@@ -824,20 +1007,33 @@
         '<p class="caution">注意：'+esc(a.caution)+'</p></div>';
     }).join("");
   }
+  var adviceView = {}; /* 小抄页当前查看的类型 */
   function renderAdvice(){
-    var rec = state.records[todayKey];
-    var show, typeIds;
-    if(editing || !rec){
-      show = draftBreakout();
-      typeIds = Object.keys(draft.acne);
-    }else{
-      show = isBreakout(rec);
-      typeIds = rec.acneTypes||[];
+    var picker=$("advicePicker");
+    if(picker){
+      picker.innerHTML="";
+      ACNE.forEach(function(a){
+        picker.appendChild(chipBtn(a.label, !!adviceView[a.id], "acne", function(b){
+          toggleIn(adviceView,a.id,b); renderAdviceList();
+        }));
+      });
     }
-    $("comfortCard").hidden = !show;
-    if(show) $("adviceList").innerHTML = adviceHTML(typeIds);
+    renderAdviceList();
   }
-
+  function renderAdviceList(){
+    var ids=Object.keys(adviceView);
+    $("adviceList").innerHTML = ids.length ? adviceHTML(ids)
+      : '<div class="advice"><h4>先点上面你的痘痘类型</h4><p>点选后这里会出现对应的简单清理方法和基础科普。今天状态不错的话，不用看小抄，稳住流程就好。</p></div>';
+  }
+  function openAdvice(){
+    var rec=state.records[todayKey];
+    var ids=(rec&&rec.acneTypes&&rec.acneTypes.length)?rec.acneTypes:Object.keys(draft.acne);
+    adviceView={}; ids.forEach(function(id){adviceView[id]=true;});
+    renderAdvice();
+    $("adviceSheet").hidden=false;
+    $("adviceSheet").scrollTop=0;
+  }
+  function closeAdvice(){ $("adviceSheet").hidden=true; }
   function recordSummary(rec){
     var parts=[];
     if(rec.acneTypes&&rec.acneTypes.length)
@@ -857,24 +1053,26 @@
 
   function renderCheck(){
     var rec = state.records[todayKey];
-    if(rec && !editing){
-      $("checkForm").hidden=true;
-      $("checkDone").hidden=false;
-      $("pickedText").textContent = recordSummary(rec);
-    }else{
-      $("checkForm").hidden=false;
-      $("checkDone").hidden=true;
-      $("doneBtn").textContent = editing ? "保存修改" : "完成打卡";
-      buildCheckForm();
+    $("todayTodo").hidden = !!rec;
+    $("todayDone").hidden = !rec;
+    $("editBtn").hidden = !rec;
+    if(rec) $("pickedText").textContent = recordSummary(rec);
+    if(!rec){
+      var gap=gapDays();
+      $("todayTodoTitle").textContent = totalDays()===0 ? "来完成第一次打卡吧"
+        : gap>=2 ? "好久不见，今天接着走" : "今天还没打卡";
     }
-    renderAdvice();
   }
-
   function renderHeadStats(){
     document.body.setAttribute("data-theme", state.profile.theme);
     $("appSlogan").textContent = track().slogan;
     $("trackPill").textContent = track().name;
     $("todayLabel").textContent = (today.getMonth()+1)+"月"+today.getDate()+"日 "+WEEK[today.getDay()];
+    var hour=new Date().getHours();
+    var greet = hour<6?"夜深了，护完肤早点睡":hour<11?"早上好，今天也要稳稳的":
+      hour<14?"中午好，防晒补了吗":hour<19?"下午好，皮肤还稳吗":"晚上好，今天辛苦啦";
+    if(gapDays()>=2 && !state.records[todayKey]) greet="好久不见，想你了";
+    $("greeting").textContent=greet;
     var s=streak(), ci=cycleInfo(), rec=state.records[todayKey];
     $("streakNum").textContent=s;
     $("streakLabel").textContent = rec ? "连续坚持" : (s>0 ? "连续坚持 · 今天还没打卡" : "连续坚持 · 从今天开始");
@@ -1029,7 +1227,6 @@
 
   function renderHist(){
     var ks=sortedKeys().slice(-7).reverse();
-    $("histCard").hidden=ks.length===0;
     $("histList").innerHTML=ks.map(function(k){
       var r=state.records[k], p=k.split("-");
       var d=new Date(+p[0],+p[1]-1,+p[2]);
@@ -1040,7 +1237,7 @@
       else if(isBreakout(r)) v+=' <span class="bk">· 爆痘</span>';
       var label=(k===todayKey?"今天":(d.getMonth()+1)+"月"+d.getDate()+"日 "+WEEK[d.getDay()]);
       return '<li><span class="d">'+label+'</span><span class="v">'+v+'</span></li>';
-    }).join("");
+    }).join("") || '<li><span class="v">还没有记录，打卡后这里会显示最近 7 天。</span></li>';
   }
 
   /* ---------- 搭子 / 徽章 ---------- */
@@ -1399,6 +1596,7 @@
   }
   function goFeedback(){
     switchPage("me");
+    var fc=$("feedbackCard"); if(fc) fc.open=true;
     var card=$("feedbackCard");
     if(card && card.scrollIntoView) card.scrollIntoView({behavior:"smooth",block:"start"});
   }
@@ -1456,13 +1654,12 @@
     toastTimer=setTimeout(function(){ t.classList.remove("show"); },2600);
   }
 
-  $("doneBtn").addEventListener("click",function(){
+  function saveCheck(){
     var old=state.records[todayKey]||{};
     var rec={};
-    Object.keys(old).forEach(function(k){ rec[k]=old[k]; }); /* 保留旧字段 */
+    Object.keys(old).forEach(function(k){ rec[k]=old[k]; });
     rec.triggers=visibleTriggers().filter(function(t){return draft.triggers[t.id];})
       .map(function(t){return t.id;});
-    /* 保留历史记录里已不在当前赛道显示的诱因，避免改赛道丢数据 */
     (old.triggers||[]).forEach(function(id){
       if(rec.triggers.indexOf(id)<0 && draft.triggers[id]) rec.triggers.push(id);
     });
@@ -1470,6 +1667,7 @@
     rec.areas=Object.keys(draft.areas);
     rec.severity=draft.severity;
     rec.breakout=draftBreakout();
+    rec.skinStatus=draft.skinStatus||(rec.breakout?"breakout":"good");
     rec.routine={
       am:track().am.filter(function(s){return draft.am[s];}),
       pm:track().pm.filter(function(s){return draft.pm[s];})
@@ -1481,22 +1679,139 @@
     save();
     editing=false;
     renderAll();
-    var ci=cycleInfo();
-    if(rec.breakout) toast("已记录。今天先稳住，别折腾。");
-    else if(wasNew && ci.count===28) toast("打卡完成，一个 28 天周期走完了！");
-    else if(wasNew && (ci.count===7||ci.count===14)) toast("打卡完成，里程碑第 "+ci.count+" 天达成！");
-    else toast(wasNew?"打卡完成，连续 "+streak()+" 天。":"已保存修改。");
-  });
+    return {rec:rec,wasNew:wasNew};
+  }
 
-  $("editBtn").addEventListener("click",function(){
+  /* ---------- 分步打卡流程 ---------- */
+  var STATUS_OPTS=[
+    {id:"good",face:"😊",t:"状态很好",d:"没什么新痘痘，稳稳的"},
+    {id:"ok",face:"😐",t:"有点小问题",d:"闭口、黑头、毛孔这类小毛病"},
+    {id:"breakout",face:"😣",t:"爆痘了",d:"冒了新痘痘，有点烦"},
+    {id:"red",face:"🥵",t:"脱皮泛红",d:"刺痛、干痒、屏障闹脾气"}
+  ];
+  var flowStep=1;
+  function flowSteps(){
+    return draft.skinStatus==="good" ? [1,3,4,5] : [1,2,3,4,5];
+  }
+  function buildStatus(){
+    var box=$("statusGrid"); box.innerHTML="";
+    STATUS_OPTS.forEach(function(o){
+      var b=document.createElement("button");
+      b.type="button"; b.className="status-opt";
+      b.setAttribute("aria-pressed",draft.skinStatus===o.id?"true":"false");
+      b.innerHTML='<span class="face">'+o.face+'</span><span><span class="t">'+o.t+
+        '</span><span class="d" style="display:block">'+o.d+'</span></span>';
+      b.addEventListener("click",function(){
+        draft.skinStatus=o.id;
+        if(o.id==="good"){ draft.acne={}; draft.areas={}; draft.severity=0; draft.legacyBreakout=false; }
+        if(o.id==="red" && !Object.keys(draft.acne).length){ draft.acne={peeling:true}; if(!draft.severity)draft.severity=1; }
+        if((o.id==="breakout"||o.id==="ok") && !draft.severity) draft.severity=1;
+        buildStatus();
+        setTimeout(function(){ flowGo(1); },180);
+      });
+      box.appendChild(b);
+    });
+  }
+  function renderFlow(){
+    var steps=flowSteps();
+    var idx=steps.indexOf(flowStep); if(idx<0){idx=0;flowStep=steps[0];}
+    Array.prototype.forEach.call(document.querySelectorAll(".flow-step[data-step]"),function(el){
+      el.hidden = +el.getAttribute("data-step")!==flowStep;
+    });
+    $("flowBar").style.width=Math.round((idx+1)/steps.length*100)+"%";
+    $("flowStepLabel").textContent = flowStep===5 ? "完成" : "第 "+(idx+1)+" / "+(steps.length-1)+" 步";
+    $("flowDots").innerHTML=steps.map(function(st,i){
+      return '<i class="'+(i<=idx?"on":"")+'"></i>';
+    }).join("");
+    $("flowFoot").hidden = flowStep===5;
+    $("flowBack").hidden = idx===0;
+    $("flowSkip").hidden = flowStep===1;
+    $("flowNext").textContent = flowStep===4 ? "完成打卡 ✓" : "下一步";
+    $("flowSheet").scrollTop=0;
+  }
+  function flowGo(dir){
+    var steps=flowSteps();
+    var idx=steps.indexOf(flowStep);
+    if(dir>0 && flowStep===4){ finishFlow(); return; }
+    idx=Math.max(0,Math.min(steps.length-1,idx+dir));
+    flowStep=steps[idx];
+    if(flowStep===2) buildCheckForm();
+    if(flowStep===3) buildCheckForm();
+    if(flowStep===4) buildCheckForm();
+    renderFlow();
+  }
+  function praiseText(rec,wasNew){
+    var ci=cycleInfo(), s=streak();
+    if(wasNew && ci.count===28) return {medal:"🏆",title:"一个周期走完了！",
+      praise:"28 天，你真的做到了。去趋势页看看自己的进步，明天开启新周期。"};
+    if(wasNew && ci.count===14) return {medal:"🌙",title:"半程达成！",
+      praise:"最容易放弃的阶段已经过去了，你比大多数人坚持得久。"};
+    if(wasNew && ci.count===7) return {medal:"⭐",title:"一周习惯达成！",
+      praise:"流程已经走顺了，接下来就是稳稳地继续。"};
+    if(rec.breakout) return {medal:"💪",title:"爆痘也打卡，稳住！",
+      praise:"今天不折腾就是赢。别挤、别换产品，小抄里有温和处理的方法。"};
+    if(s>=3) return {medal:"🔥",title:"连续 "+s+" 天！",
+      praise:"小火苗烧起来了，皮肤最喜欢这种稳定的节奏。"};
+    if(totalDays()===1) return {medal:"🌱",title:"第一天，种下了！",
+      praise:"不求效果，只求开始。明天见，我陪你。"};
+    return {medal:"🎉",title:"打卡完成！",praise:"又稳稳地走完一天，皮肤会记得你的坚持。"};
+  }
+  function confetti(){
+    var reduce=false;
+    try{ reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+    if(reduce) return;
+    var box=$("confetti"); box.innerHTML=""; box.hidden=false;
+    var colors=["#f0a6ba","#c25474","#7fd1ae","#e8c96a","#5b8cc0"];
+    for(var i=0;i<60;i++){
+      var el=document.createElement("i");
+      el.style.left=(Math.random()*100)+"%";
+      el.style.background=colors[i%colors.length];
+      el.style.animationDuration=(1.6+Math.random()*1.4)+"s";
+      el.style.animationDelay=(Math.random()*0.35)+"s";
+      el.style.transform="rotate("+(Math.random()*360)+"deg)";
+      box.appendChild(el);
+    }
+    setTimeout(function(){ box.hidden=true; box.innerHTML=""; },3600);
+  }
+  function finishFlow(){
+    var result=saveCheck();
+    var p=praiseText(result.rec,result.wasNew);
+    $("celebrateMedal").textContent=p.medal;
+    $("celebrateTitle").textContent=p.title;
+    $("celebratePraise").textContent=p.praise;
+    $("celebrateSummary").textContent=recordSummary(result.rec);
+    $("celebrateAdvice").hidden=!result.rec.breakout;
+    flowStep=5;
+    renderFlow();
+    confetti();
+  }
+  function openFlow(isEdit){
     draft=freshDraft();
-    editing=true;
-    renderCheck();
+    editing=!!isEdit;
+    if(!draft.skinStatus) draft.skinStatus="";
+    buildStatus(); buildCheckForm();
+    flowStep=1;
+    $("flowSheet").hidden=false;
+    renderFlow();
+  }
+  function closeFlow(){ $("flowSheet").hidden=true; editing=false; renderCheck(); }
+  $("startCheckBtn").addEventListener("click",function(){ openFlow(false); });
+  $("editBtn").addEventListener("click",function(){ openFlow(true); });
+  $("flowClose").addEventListener("click",closeFlow);
+  $("flowBack").addEventListener("click",function(){ flowGo(-1); });
+  $("flowSkip").addEventListener("click",function(){ flowGo(1); });
+  $("flowNext").addEventListener("click",function(){
+    if(flowStep===1 && !draft.skinStatus){ toast("先选一个今天的状态吧。"); return; }
+    flowGo(1);
   });
+  $("celebrateHome").addEventListener("click",function(){ closeFlow(); switchPage("today"); });
+  $("celebrateAdvice").addEventListener("click",function(){ closeFlow(); openAdvice(); });
+  $("celebrateShare").addEventListener("click",function(){ closeFlow(); switchPage("buddy"); shareCard(); });
+  $("adviceEntryBtn").addEventListener("click",openAdvice);
+  $("adviceClose").addEventListener("click",closeAdvice);
+  $("adviceDone").addEventListener("click",closeAdvice);
 
-  $("shareBtn1").addEventListener("click",function(){
-    switchPage("buddy"); shareCard();
-  });
+  $("shareBtn1").addEventListener("click",function(){ switchPage("buddy"); shareCard(); });
   $("shareBtn2").addEventListener("click",shareCard);
   $("inviteBtn").addEventListener("click",function(){
     copyText("我正在用「护肤教练」打卡坚持护肤，已经连续 "+streak()+" 天了。"+
@@ -1554,9 +1869,89 @@
     renderTracks(); renderThemes(); renderProducts(); renderFeedback();
   }
 
+  /* ---------- 趋势分段 ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll("#trendSeg button"),function(b){
+    b.addEventListener("click",function(){
+      var seg=b.getAttribute("data-seg");
+      Array.prototype.forEach.call(document.querySelectorAll("#trendSeg button"),function(x){
+        x.setAttribute("aria-selected",x===b?"true":"false");
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-seg-panel]"),function(el){
+        el.hidden = el.getAttribute("data-seg-panel")!==seg;
+      });
+    });
+  });
+
+  /* ---------- 首次引导 ---------- */
+  var onboardStep=1;
+  var TRACK_FACE={female:"💄",male:"🧼",sensitive:"🌿",oily:"💧"};
+  function renderOnboard(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ostep]"),function(el){
+      el.hidden=+el.getAttribute("data-ostep")!==onboardStep;
+    });
+    $("onboardBar").style.width=Math.round(onboardStep/3*100)+"%";
+    $("onboardDots").innerHTML=[1,2,3].map(function(i){
+      return '<i class="'+(i<=onboardStep?"on":"")+'"></i>';
+    }).join("");
+    $("onboardBack").hidden=onboardStep===1;
+    $("onboardFoot").hidden=onboardStep===3;
+    $("onboardNext").textContent=onboardStep===2?"就这个":"下一步";
+    var tb=$("onboardTracks"); tb.innerHTML="";
+    Object.keys(TRACKS).forEach(function(id){
+      var t=TRACKS[id];
+      var b=document.createElement("button");
+      b.type="button"; b.className="onboard-card";
+      b.setAttribute("aria-pressed",state.profile.track===id?"true":"false");
+      b.innerHTML='<span class="face">'+(TRACK_FACE[id]||"✨")+'</span><span><span class="t">'+esc(t.name)+
+        '</span><span class="d" style="display:block">'+esc(t.desc)+'</span></span>';
+      b.addEventListener("click",function(){
+        state.profile.track=id; state.profile.theme=t.theme; save();
+        renderOnboard(); renderAll();
+        setTimeout(function(){ onboardStep=2; renderOnboard(); },180);
+      });
+      tb.appendChild(b);
+    });
+    var th=$("onboardThemes"); th.innerHTML="";
+    Object.keys(THEMES).forEach(function(id){
+      var t=THEMES[id];
+      var b=document.createElement("button");
+      b.type="button"; b.className="theme-btn";
+      b.setAttribute("aria-pressed",state.profile.theme===id?"true":"false");
+      b.innerHTML='<div class="swatch" style="background:'+t.sw+'"></div>'+esc(t.name);
+      b.addEventListener("click",function(){
+        state.profile.theme=id; save();
+        document.body.setAttribute("data-theme",id);
+        renderOnboard(); renderThemes();
+      });
+      th.appendChild(b);
+    });
+    $("onboardSheet").scrollTop=0;
+  }
+  function finishOnboard(startCheck){
+    state.profile.onboarded=true; save();
+    $("onboardSheet").hidden=true;
+    renderAll();
+    if(startCheck) openFlow(false);
+  }
+  $("onboardBack").addEventListener("click",function(){
+    onboardStep=Math.max(1,onboardStep-1); renderOnboard();
+  });
+  $("onboardNext").addEventListener("click",function(){
+    onboardStep=Math.min(3,onboardStep+1); renderOnboard();
+  });
+  $("onboardSkip").addEventListener("click",function(){ finishOnboard(false); });
+  $("onboardStart").addEventListener("click",function(){ finishOnboard(true); });
+
   $("prodDate").value=todayKey;
-  if(totalDays()===0) $("guide").open=true;
   renderAll();
+  if(totalDays()>0 && !state.profile.onboarded){
+    state.profile.onboarded=true; save(); /* 老用户不打扰 */
+  }
+  if(!state.profile.onboarded){
+    onboardStep=1;
+    $("onboardSheet").hidden=false;
+    renderOnboard();
+  }
 })();
 </script>
 </body>
