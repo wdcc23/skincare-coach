@@ -245,9 +245,13 @@
     color:var(--ink);font-size:15px;font-family:inherit;padding:12px 14px;margin-top:10px}
   textarea.fb-input{min-height:96px;resize:vertical}
   .fb-actions{display:grid;gap:10px;margin-top:14px}
-  .fb-actions .primary-btn{min-height:56px;font-size:16px}
+  .fb-actions .primary-btn{min-height:60px;font-size:17px}
+  a.primary-btn{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+  .fb-email-hint{color:var(--muted);font-size:13px;text-align:center;margin:-2px 4px 0}
   .fb-sub-row{display:flex;gap:10px;flex-wrap:wrap}
   .fb-sub-row>*{flex:1}
+  .fb-small-row{display:flex;gap:8px;flex-wrap:wrap}
+  .fb-small-row>*{flex:1;min-height:44px;font-size:14px;padding:8px 10px}
   .fb-privacy{color:var(--muted);font-size:13px;margin-top:12px}
   .fb-item{border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;margin-top:10px;background:var(--card)}
   .fb-item .fb-meta{color:var(--muted);font-size:12px;margin-top:3px}
@@ -459,7 +463,7 @@
 
     <button class="card fb-entry" id="fbEntryToday" type="button">
       <span><span class="t">哪里别扭？直接说</span>
-      <span class="d" style="display:block">写完复制一下，发微信给我就行。</span></span>
+      <span class="d" style="display:block">写两句，点一下邮件发给我。</span></span>
       <span class="arrow">›</span>
     </button>
   </main>
@@ -553,10 +557,10 @@
   <main class="page" id="page-me">
     <details class="card feedback-card feedback-fold" id="feedbackCard">
       <summary><span><span class="t">哪里别扭？直接说</span>
-      <span class="d" style="display:block">点开写，复制后发微信给我。</span></span>
+      <span class="d" style="display:block">点开写两句，邮件发给我。</span></span>
       <span class="chev">›</span></summary>
       <div class="feedback-body">
-      <p class="sub">哪儿不顺手就说哪儿。选一下、打个分，复制发我，我照着改。</p>
+      <p class="sub">哪儿不顺手就说哪儿。选一下、打个分，点下面按钮发邮件，我照着改。</p>
 
       <div class="sec-label"><span class="dot"></span>是哪种问题（能多选）</div>
       <div class="chips" id="fbTypeChips"></div>
@@ -572,13 +576,17 @@
       <input class="fb-input" id="fbContact" type="text" maxlength="60" placeholder="微信号（不填也行，填了我能回你）">
 
       <div class="fb-actions">
-        <button class="primary-btn" id="fbCopyBtn" type="button">复制好，发微信给我</button>
+        <a class="primary-btn" id="fbEmailBtn" href="mailto:wdcc1314520@gmail.com">发邮件给作者</a>
+        <p class="fb-email-hint">点一下会打开你的邮箱，内容都填好了，你点发送就行。</p>
         <div class="fb-sub-row">
+          <button class="ghost-btn" id="fbCopyBtn" type="button">复制，自己发微信也行</button>
+        </div>
+        <div class="fb-small-row">
           <button class="ghost-btn" id="fbShareBtn" type="button">直接分享出去</button>
           <button class="ghost-btn" id="fbGithubBtn" type="button">去 GitHub 留一句</button>
         </div>
       </div>
-      <p class="fb-privacy">你写的东西不会自己发出去。你点复制、分享，它才走。后面会自动带上你选的用法、颜色和记了几天，方便我看。照片和每天记了啥不会带。</p>
+      <p class="fb-privacy">点「发邮件给作者」会打开你的邮箱，写了啥你都看得见，你点发送，它才发出去。后面会自动带上你选的用法、颜色和记了几天，方便我看。照片和每天记了啥不会带。</p>
 
       <h3>我之前说过的</h3>
       <div id="fbHistory"></div>
@@ -1754,9 +1762,10 @@
       var head=[];
       if(f.types&&f.types.length) head.push(f.types.join("、"));
       if(f.rating) head.push(f.rating+" 星");
+      var viaLabel=f.via==="email"?"已打开邮件":f.via;
       return '<div class="fb-item"><div><b>'+esc(head.join(" · ")||"反馈")+'</b>'+
         '<span class="fb-status">记下了，等我改</span></div>'+
-        '<div class="fb-meta">'+esc(f.date||"")+(f.via?" · "+esc(f.via):"")+'</div>'+
+        '<div class="fb-meta">'+esc(f.date||"")+(viaLabel?" · "+esc(viaLabel):"")+'</div>'+
         (f.text?'<div class="fb-body">'+esc(f.text)+'</div>':"")+
         '<div style="margin-top:10px"><button class="del-btn" type="button" data-fb-del="'+i+'">删除这条</button></div></div>';
     }).join("");
@@ -1786,6 +1795,7 @@
       "｜连续打卡："+streak()+" 天｜页面版本："+VERSION);
     return {
       text:lines.join("\n"),
+      subject:"【慢慢好用户反馈】"+(types.join("、")||"用户反馈"),
       title:"[反馈] "+(types.join("、")||"用户反馈")+(fbDraft.rating?" · "+fbDraft.rating+"星":""),
       entry:{types:types,rating:fbDraft.rating,text:fbDraft.text,
         date:keyOf(new Date()),via:""}
@@ -1805,6 +1815,14 @@
   }
   $("fbText").addEventListener("input",function(){ fbDraft.text=this.value; });
   $("fbContact").addEventListener("input",function(){ fbDraft.contact=this.value; });
+  $("fbEmailBtn").addEventListener("click",function(e){
+    var fb=buildFeedback();
+    if(!fb){ e.preventDefault(); return; }
+    this.href="mailto:wdcc1314520@gmail.com?subject="+
+      encodeURIComponent(fb.subject)+"&body="+encodeURIComponent(fb.text);
+    recordFeedback(fb.entry,"email");
+    toast("打开邮箱了，点发送就行。");
+  });
   $("fbCopyBtn").addEventListener("click",function(){
     var fb=buildFeedback(); if(!fb) return;
     copyText(fb.text,"复制好了，去微信粘贴发我。",function(){
