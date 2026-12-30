@@ -1,79 +1,302 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>挖捏捏·大鹅在几层？</title><style>*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{background:#2b1a12;font-family:system-ui,sans-serif;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none}</style></head><body><canvas id="c"></canvas><script>
-const cv=document.getElementById('c'),x=cv.getContext('2d');let W,H,DPR;
-function rs(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;x.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',rs);rs();
-// 借鉴:抓大鹅一锅满屏+收集大鹅;捏捏乐按压陷落回弹+咔嚓裂壳流心ASMR;流心咸鸭蛋满屏主体极简
-const layers=[
- {name:'草莓奶油层',c1:'#ffb7c9',c2:'#ff8fab',dot:'#fff0f3',item:'🍓',hp:1},
- {name:'抹茶脆皮层',c1:'#a7d7a0',c2:'#6fbf73',dot:'#eaffea',item:'🍵',hp:1},
- {name:'巧克力层',c1:'#8a5a3b',c2:'#5f3a22',dot:'#c68b59',item:'🍫',hp:2},
- {name:'芋泥流心层',c1:'#cdb4f6',c2:'#9d7bea',dot:'#f1eaff',item:'🍠',hp:2},
- {name:'蜂蜜焦糖层',c1:'#ffd166',c2:'#f59e0b',dot:'#fff3c4',item:'🍯',hp:2},
- {name:'蓝莓果冻层',c1:'#8ecae6',c2:'#4361ee',dot:'#e0f2ff',item:'🫐',hp:3},
- {name:'金蛋宝藏层',c1:'#ffe29a',c2:'#ffb703',dot:'#fffbe6',item:'🥚',hp:3},
-];
-let depth=0,digs=0,found=[],parts=[],floats=[],press=null,shake=0,goose=0,msg='点哪里，挖哪里！',msgT=0,cracks=[];
-let tiles=[];
-function newLayer(){tiles=[];const cols=4,rows=5;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)tiles.push({c,r,hp:layers[depth%layers.length].hp,max:layers[depth%layers.length].hp,gone:false,sq:0,seed:Math.random()*9});cracks=[]}
-newLayer();
-let AC;function audio(){if(!AC)AC=new (AudioContext||webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
-function squish(big){try{const a=audio(),t=a.currentTime;
- // 捏捏:低频噗 + 噪声咔嚓 + 啵
- const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(big?180:260+Math.random()*80,t);o.frequency.exponentialRampToValueAtTime(70,t+.18);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.25);
- const len=a.sampleRate*.08,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
- const n=a.createBufferSource();n.buffer=buf;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=1800;const ng=a.createGain();ng.gain.value=big?.5:.28;n.connect(f).connect(ng).connect(a.destination);n.start(t);
- const o2=a.createOscillator(),g2=a.createGain();o2.type='triangle';o2.frequency.setValueAtTime(700+Math.random()*300,t+.02);o2.frequency.exponentialRampToValueAtTime(1200,t+.12);g2.gain.setValueAtTime(.18,t+.02);g2.gain.exponentialRampToValueAtTime(.001,t+.15);o2.connect(g2).connect(a.destination);o2.start(t+.02);o2.stop(t+.16);
-}catch(e){}}
-function layout(){const top=H*.225,bottom=H*.90,gw=W*.94,gx=(W-gw)/2,gh=bottom-top;return{gx,top,gw,gh,tw:gw/4,th:gh/5}}
-function dig(px,py){const L=layout();if(py>H*.92){depth=0;digs=0;found=[];goose=0;newLayer();msg='重新挖！大鹅在几层？';return}
- const c=Math.floor((px-L.gx)/L.tw),r=Math.floor((py-L.top)/L.th);if(c<0||c>3||r<0||r>4)return;
- const t=tiles[r*4+c];press={x:px,y:py,t:performance.now()};t.sq=1;shake=6;digs++;squish(false);navigator.vibrate&&navigator.vibrate(18);
- for(let i=0;i<14;i++)parts.push({x:px,y:py,vx:(Math.random()-.5)*7,vy:-Math.random()*6-1,s:4+Math.random()*9,c:layers[depth%layers.length].c2,life:1});
- if(t.gone){floats.push({x:px,y:py-20,s:'噗~',life:1});return}
- t.hp--;cracks.push({x:px,y:py,a:Math.random()*6.28,l:30+Math.random()*40});
- if(t.hp<=0){t.gone=true;squish(true);navigator.vibrate&&navigator.vibrate([30,30,50]);
-  const lay=layers[depth%layers.length];
-  if(Math.random()<.28){found.push(lay.item);floats.push({x:px,y:py-30,s:lay.item+' +1',life:1});msg='挖到'+lay.item+'！继续往下！'}
-  else floats.push({x:px,y:py-30,s:'咔嚓!',life:1});
-  if(tiles.every(v=>v.gone)){depth++;msg='第'+(depth+1)+'层 · '+layers[depth%layers.length].name;
-   if(depth%7===0){goose++;found.push('🪿');msg='🪿 挖到大鹅啦！第'+goose+'只！';squish(true)}
-   setTimeout(newLayer,350)}
- }else floats.push({x:px,y:py-30,s:'再捏一下!',life:1});
- msgT=performance.now()}
-cv.addEventListener('pointerdown',e=>dig(e.clientX,e.clientY));
-function rr(a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
-function draw(now){requestAnimationFrame(draw);
- // 背景锅/桌面
- const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fff3e2');g.addColorStop(.55,'#ffd9b8');g.addColorStop(1,'#8a5a3b');x.fillStyle=g;x.fillRect(0,0,W,H);
- x.save();if(shake>0){x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85;if(shake<.3)shake=0}
- // 标题
- x.textAlign='center';x.fillStyle='#5f3a22';x.font='900 '+Math.min(44,W*.11)+'px system-ui';x.fillText('挖捏捏🪿',W/2,H*.075);
- x.font='700 '+Math.min(20,W*.05)+'px system-ui';x.fillStyle='#8a5a3b';x.fillText('大鹅藏在第几层？点哪里挖哪里',W/2,H*.115);
- // 计数
- x.fillStyle='rgba(255,255,255,.85)';rr(W*.06,H*.135,W*.88,H*.045,999);x.fill();x.fillStyle='#5f3a22';x.font='800 '+Math.min(18,W*.045)+'px system-ui';
- x.fillText('第 '+(depth+1)+' 层 · '+layers[depth%layers.length].name+'   挖了 '+digs+' 下   🪿×'+goose,W/2,H*.166);
- const L=layout(),lay=layers[depth%layers.length];
- // 大锅
- x.fillStyle='#3d2b1f';rr(L.gx-10,L.top-10,L.gw+20,L.gh+24,36);x.fill();x.fillStyle='rgba(255,255,255,.18)';rr(L.gx-10,L.top-10,L.gw+20,18,18);x.fill();
- for(const t of tiles){const tx=L.gx+t.c*L.tw,ty=L.top+t.r*L.th;t.sq*=.88;const sq=t.sq;
-  if(t.gone){x.fillStyle='#2b1a12';rr(tx+5,ty+5,L.tw-10,L.th-10,22);x.fill();x.font=(L.tw*.42)+'px system-ui';x.fillText(depth%7===6?'🪿':'✨',tx+L.tw/2,ty+L.th*.68);continue}
-  const gg=x.createLinearGradient(tx,ty,tx,ty+L.th);gg.addColorStop(0,lay.c1);gg.addColorStop(1,lay.c2);
-  x.save();x.translate(tx+L.tw/2,ty+L.th/2);x.scale(1+sq*.10,1-sq*.22);x.translate(-L.tw/2,-L.th/2);
-  x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=10;x.shadowOffsetY=5;x.fillStyle=gg;rr(4,4,L.tw-8,L.th-8,24);x.fill();x.shadowBlur=0;
-  x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(L.tw*.34,L.th*.28,L.tw*.20,L.th*.11,-.5,0,7);x.fill();
-  x.fillStyle=lay.dot;for(let i=0;i<5;i++){x.beginPath();x.arc(L.tw*(.2+((t.seed+i*37)%60)/100),L.th*(.25+((t.seed*3+i*29)%55)/100),3.5,0,7);x.fill()}
-  // 表情
-  x.fillStyle='#5f3a22';x.font='900 '+(L.tw*.30)+'px system-ui';x.fillText(t.hp<t.max?'😖':'😊',L.tw/2,L.th*.62);
-  if(t.max>1){x.font='800 13px system-ui';x.fillStyle='rgba(255,255,255,.9)';x.fillText('♥'.repeat(t.hp),L.tw/2,L.th*.85)}
-  x.restore()}
- // 裂纹
- x.strokeStyle='rgba(60,30,15,.65)';x.lineWidth=2;for(const k of cracks){x.beginPath();x.moveTo(k.x,k.y);for(let i=1;i<5;i++)x.lineTo(k.x+Math.cos(k.a+i)*k.l*i/4,k.y+Math.sin(k.a+i*1.3)*k.l*i/4);x.stroke()}
- // 粒子
- parts=parts.filter(p=>p.life>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.life-=.03;x.globalAlpha=p.life;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fill()}x.globalAlpha=1;
- floats=floats.filter(f=>f.life>0);for(const f of floats){f.y-=1.2;f.life-=.02;x.globalAlpha=f.life;x.font='900 30px system-ui';x.lineWidth=5;x.strokeStyle='#fff';x.strokeText(f.s,f.x,f.y);x.fillStyle='#e63946';x.fillText(f.s,f.x,f.y)}x.globalAlpha=1;
- // 收集栏+消息+重来
- x.fillStyle='rgba(255,255,255,.9)';rr(W*.06,H*.905,W*.58,H*.05,999);x.fill();x.fillStyle='#5f3a22';x.font='700 17px system-ui';x.textAlign='left';x.fillText('收集 '+(found.slice(-8).join('')||'—'),W*.10,H*.938);x.textAlign='center';
- x.fillStyle='#e63946';rr(W*.68,H*.905,W*.26,H*.05,999);x.fill();x.fillStyle='#fff';x.font='900 19px system-ui';x.fillText('重来',W*.81,H*.94);
- if(msg){x.font='900 '+Math.min(24,W*.06)+'px system-ui';x.lineWidth=6;x.strokeStyle='rgba(255,255,255,.95)';const yy=H*.205;x.strokeText(msg,W/2,yy);x.fillStyle='#c2185b';x.fillText(msg,W/2,yy)}
- x.restore()}
-requestAnimationFrame(draw);
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>抓捏捏大鹅 · 槽满就输</title>
+<style>*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;background:#fff3df;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}canvas{display:block;width:100vw;height:100dvh;touch-action:none;user-select:none;-webkit-user-select:none}</style>
+</head><body><canvas id="c"></canvas><script>
+"use strict";
+/* 抓大鹅真实逻辑: 一锅物品层层堆叠互相遮挡 -> 点一个飞进底部7格槽(同类挨着排)
+   -> 凑齐3个相同消除 -> 7格塞满凑不出三同=输 -> 清完整锅锅底大鹅蹦出来 -> 颠锅翻底。
+   创新: 锅里全是捏捏, 点中先捏扁回弹+噗啵脆响, 三消咔嚓爆浆。 */
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function rs(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;x.setTransform(DPR,0,0,DPR,0,0);layout();}
+addEventListener('resize',rs);
+const TYPES=[
+ {e:'🍓',c1:'#ffd3dd',c2:'#ff8fab'},{e:'🍑',c1:'#ffe0c7',c2:'#ffb37e'},
+ {e:'🍞',c1:'#ffedc2',c2:'#f2b950'},{e:'🧀',c1:'#fff3b0',c2:'#ffd23f'},
+ {e:'🍩',c1:'#f6d7ff',c2:'#c77dff'},{e:'🍮',c1:'#ffe9a8',c2:'#f4a259'},
+ {e:'🍊',c1:'#ffe3b3',c2:'#ff9f1c'},{e:'🥚',c1:'#ffffff',c2:'#f1d9c8'}];
+const LEVELS=[{types:6,each:6},{types:7,each:6},{types:8,each:6},{types:8,each:9}];
+let level=0,items=[],tray=[],flying=[],parts=[],floats=[],state='play',msg='',msgT=0,
+ startT=0,elapsed=0,shake=0,gooseT=0,props={out:1,hint:2},hintIds=new Set(),hintUntil=0,
+ pot={},trayY=0,slotW=0,btns=[],seed=1;
+function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+function layout(){
+ pot={cx:W/2,cy:H*0.415,rx:Math.min(W*0.465,300),ry:Math.min(H*0.235,235)};
+ slotW=Math.min((W-28)/7,58);trayY=H-168;
+ const bw=Math.min(W*0.27,118),gap=10,sx=(W-(bw*3+gap*2))/2,by=H-92;
+ btns=[{id:'shake',label:'↻ 颠锅',x:sx,y:by,w:bw,h:48},
+       {id:'out',label:'↩ 移出',x:sx+bw+gap,y:by,w:bw,h:48},
+       {id:'hint',label:'💡 提示',x:sx+(bw+gap)*2,y:by,w:bw,h:48}];
+}
+function itemR(){return Math.max(27,Math.min(W*0.082,40))*(items.length>48?0.88:1);}
+function pilePos(){
+ for(let k=0;k<60;k++){const a=rnd()*6.283,d=Math.sqrt(rnd())*0.86;
+  const px=pot.cx+Math.cos(a)*pot.rx*d,py=pot.cy+Math.sin(a)*pot.ry*d;
+  if(items.every(o=>Math.hypot(o.tx-px,o.ty-py)>itemR()*0.92))return{x:px,y:py};}
+ const a=rnd()*6.283,d=Math.sqrt(rnd())*0.82;
+ return{x:pot.cx+Math.cos(a)*pot.rx*d,y:pot.cy+Math.sin(a)*pot.ry*d};
+}
+function newGame(lv){
+ level=lv;seed=(Date.now()%100000)+lv*777+13;
+ const cfg=LEVELS[Math.min(lv,LEVELS.length-1)];let bag=[];
+ for(let t=0;t<cfg.types;t++)for(let i=0;i<cfg.each;i++)bag.push(t);
+ for(let i=bag.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
+ items=[];tray=[];flying=[];parts=[];floats=[];state='play';gooseT=0;
+ props={out:1,hint:2};hintIds.clear();startT=performance.now();elapsed=0;
+ bag.forEach((t,i)=>{const p=pilePos();
+  items.push({id:i,t,x:p.x,y:p.y,tx:p.x,ty:p.y,z:i,rot:(rnd()-0.5)*0.7,sq:0,wob:rnd()*9,dim:0});});
+ refreshDim();say(lv===0?'点 3 个一样的捏捏，清空这锅抓大鹅！':'第 '+(lv+1)+' 锅更满了，小心槽！');
+}
+function say(s){msg=s;msgT=performance.now();}
+function refreshDim(){for(const o of items)
+ o.dim=items.some(p=>p.z>o.z&&Math.hypot(p.x-o.x,p.y-o.y)<itemR()*0.62)?0.3:0;}
+function slotPos(i){return{x:(W-slotW*7)/2+slotW*i+slotW/2,y:trayY+slotW/2};}
+function insertIndex(t){let idx=tray.length;
+ for(let i=tray.length-1;i>=0;i--)if(tray[i].t===t){idx=i+1;break;}return idx;}
+let AC=null;
+function audio(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
+ if(AC.state==='suspended')AC.resume();return AC;}
+function tone(f0,f1,dur,type,vol,when=0){try{const a=audio(),t=a.currentTime+when,
+ o=a.createOscillator(),g=a.createGain();o.type=type;
+ o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t+dur);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+0.02);}catch(e){}}
+function noise(dur,vol,freq,when=0){try{const a=audio(),t=a.currentTime+when,
+ len=a.sampleRate*dur,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+ const s=a.createBufferSource();s.buffer=buf;const f=a.createBiquadFilter();
+ f.type='bandpass';f.frequency.value=freq;f.Q.value=0.9;
+ const g=a.createGain();g.gain.value=vol;
+ s.connect(f).connect(g).connect(a.destination);s.start(t);}catch(e){}}
+const sSquish=()=>{tone(520+Math.random()*160,140,0.16,'sine',0.22);noise(0.07,0.10,900);};
+const sLand=()=>{tone(300,520,0.09,'sine',0.12);noise(0.04,0.06,1400);};
+const sPop=()=>{noise(0.12,0.28,2600);noise(0.09,0.2,3400,0.05);
+ [880,1174,1568].forEach((f,i)=>tone(f,f,0.16,'triangle',0.16,i*0.06));};
+const sShake=()=>{noise(0.4,0.16,500);tone(180,420,0.35,'sine',0.08);};
+const sFail=()=>{[392,330,262].forEach((f,i)=>tone(f,f*0.94,0.22,'triangle',0.16,i*0.16));};
+const sWin=()=>{[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,f,0.2,'triangle',0.17,i*0.11));
+ noise(0.3,0.12,3000,0.1);};
+const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}};
+function pick(o){
+ if(state!=='play'||tray.length+flying.length>=7)return false;
+ items=items.filter(i=>i!==o);
+ const sp=slotPos(insertIndex(o.t));
+ flying.push({o,t:0,fromX:o.x,fromY:o.y,toX:sp.x,toY:sp.y});
+ o.sq=1;sSquish();vib(12);refreshDim();
+ for(const p of items)if(Math.hypot(p.x-o.x,p.y-o.y)<itemR()*2.2)p.wob+=2.5;
+ return true;
+}
+function land(f){
+ flying=flying.filter(q=>q!==f);
+ tray.splice(insertIndex(f.o.t),0,f.o);sLand();
+ const same=tray.filter(i=>i.t===f.o.t);
+ if(same.length>=3){
+  same.map(i=>slotPos(tray.indexOf(i))).forEach(p=>burst(p.x,p.y,TYPES[f.o.t].c2,16));
+  tray=tray.filter(i=>i.t!==f.o.t);
+  floats.push({x:W/2,y:trayY-26,s:'捏爆啦！+3',t:performance.now(),c:'#e8590c'});
+  sPop();vib([18,30,18]);
+ }
+ checkEnd();
+}
+function checkEnd(){
+ if(state!=='play')return;
+ if(items.length===0&&tray.length===0&&flying.length===0){
+  state='win';gooseT=performance.now();sWin();vib([30,40,30,40,80]);
+  for(let i=0;i<5;i++)burst(W*(0.2+0.15*i),H*0.35,
+   ['#ff8fab','#ffd23f','#8ecae6','#95d5b2','#c77dff'][i],26);
+ }else if(tray.length>=7&&flying.length===0){
+  state='fail';gooseT=performance.now();sFail();vib(90);
+ }
+}
+function doShake(){
+ if(state!=='play'||!items.length)return;
+ shake=1;sShake();vib(25);
+ const zs=items.map(i=>i.z).sort(()=>rnd()-0.5);
+ items.forEach((o,i)=>{const keep=items.slice();
+  items=items.filter(p=>p!==o);const p=pilePos();items=keep;
+  o.tx=p.x;o.ty=p.y;o.z=zs[i];o.wob+=4;o.rot=(rnd()-0.5)*0.9;});
+ say('颠锅！底下的翻上来了');
+}
+function doOut(){
+ if(state!=='play'||props.out<=0||!tray.length)return;
+ props.out--;const back=tray.splice(0,Math.min(3,tray.length));
+ const mz=Math.max(0,...items.map(i=>i.z));
+ back.forEach((o,i)=>{const p=pilePos();o.x=o.tx=p.x;o.y=o.ty=p.y;o.z=mz+1+i;items.push(o);});
+ refreshDim();sShake();say('移出 3 个回锅里，槽空出来了');
+}
+function doHint(){
+ if(state!=='play'||props.hint<=0)return;
+ const exposed=items.filter(o=>o.dim===0),cnt={},tc={};
+ exposed.forEach(o=>cnt[o.t]=(cnt[o.t]||0)+1);
+ tray.forEach(o=>tc[o.t]=(tc[o.t]||0)+1);
+ let best=-1,bs=-1;
+ for(const t in cnt){const s=(tc[t]||0)*10+cnt[t];
+  if(cnt[t]+(tc[t]||0)>=3&&s>bs){bs=s;best=+t;}}
+ if(best<0){say('表层凑不齐，颠个锅试试');return;}
+ props.hint--;
+ hintIds=new Set(exposed.filter(o=>o.t===best).slice(0,3).map(o=>o.id));
+ hintUntil=performance.now()+1600;say('先捏发光的这几个'+TYPES[best].e);
+}
+function burst(px,py,color,n){
+ for(let i=0;i<n;i++){const a=Math.random()*6.283,v=1+Math.random()*3.4;
+  parts.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.6,
+   r:2.5+Math.random()*4,c:color,life:1});}
+}
+function rr(px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);
+ x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);
+ x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();}
+function drawItem(o,px,py,r){
+ const T=TYPES[o.t],sq=o.sq||0;
+ x.save();x.translate(px,py);x.rotate(o.rot||0);x.scale(1+sq*0.22,1-sq*0.3);
+ x.beginPath();x.ellipse(0,r*0.72,r*0.82,r*0.3,0,0,7);
+ x.fillStyle='rgba(120,60,20,.18)';x.fill();
+ const g=x.createRadialGradient(-r*0.35,-r*0.4,r*0.15,0,0,r*1.15);
+ g.addColorStop(0,'#ffffff');g.addColorStop(0.35,T.c1);g.addColorStop(1,T.c2);
+ x.beginPath();x.arc(0,0,r,0,7);x.fillStyle=g;x.fill();
+ x.lineWidth=Math.max(3,r*0.1);x.strokeStyle='rgba(255,255,255,.95)';x.stroke();
+ x.beginPath();x.ellipse(-r*0.36,-r*0.44,r*0.3,r*0.17,-0.6,0,7);
+ x.fillStyle='rgba(255,255,255,.75)';x.fill();
+ x.font=(r*1.05)+'px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
+ x.textAlign='center';x.textBaseline='middle';x.fillText(T.e,0,r*0.06);
+ x.fillStyle='rgba(255,110,150,.45)';
+ x.beginPath();x.ellipse(-r*0.55,r*0.34,r*0.17,r*0.1,0,0,7);x.fill();
+ x.beginPath();x.ellipse(r*0.55,r*0.34,r*0.17,r*0.1,0,0,7);x.fill();
+ if(o.dim>0){x.beginPath();x.arc(0,0,r,0,7);
+  x.fillStyle='rgba(90,50,20,'+o.dim+')';x.fill();}
+ x.restore();
+ if(hintIds.has(o.id)&&performance.now()<hintUntil){
+  const p=1+Math.sin(performance.now()/110)*0.08;
+  x.beginPath();x.arc(px,py,r*1.22*p,0,7);
+  x.lineWidth=4;x.strokeStyle='#ffcf3f';x.stroke();}
+}
+function draw(now){
+ const bg=x.createLinearGradient(0,0,0,H);
+ bg.addColorStop(0,'#fff7e8');bg.addColorStop(1,'#ffe3c2');
+ x.fillStyle=bg;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(255,180,120,.16)';
+ for(let i=0;i<7;i++){x.beginPath();
+  x.arc((i*97+40)%W,90+(i*173)%Math.max(H-160,1),26+(i%3)*14,0,7);x.fill();}
+ x.textAlign='center';x.textBaseline='middle';
+ x.font='900 34px "PingFang SC",sans-serif';x.fillStyle='#7a3b12';
+ x.fillText('抓捏捏大鹅 🪿',W/2,42);
+ const remain=items.length+tray.length+flying.length;
+ x.font='600 15px "PingFang SC",sans-serif';x.fillStyle='#a05a2c';
+ x.fillText('第 '+(level+1)+' 锅 · 还剩 '+remain+' 个 · 槽里凑齐 3 个一样的就消',W/2,74);
+ if(msg&&now-msgT<2600){x.font='700 16px "PingFang SC",sans-serif';
+  x.fillStyle='#e8590c';x.fillText(msg,W/2,100);}
+ const shx=shake>0?(Math.random()-0.5)*10*shake:0,
+       shy=shake>0?(Math.random()-0.5)*7*shake:0;
+ x.save();x.translate(shx,shy);
+ x.beginPath();x.ellipse(pot.cx,pot.cy+pot.ry*0.92,pot.rx*0.94,pot.ry*0.34,0,0,7);
+ x.fillStyle='rgba(120,60,20,.22)';x.fill();
+ const bowl=x.createLinearGradient(0,pot.cy-pot.ry,0,pot.cy+pot.ry*1.25);
+ bowl.addColorStop(0,'#ff9e6d');bowl.addColorStop(1,'#e8590c');
+ x.beginPath();x.ellipse(pot.cx,pot.cy+pot.ry*0.28,pot.rx*1.02,pot.ry*1.02,0,0,Math.PI);
+ x.closePath();x.fillStyle=bowl;x.fill();
+ x.beginPath();x.ellipse(pot.cx,pot.cy,pot.rx,pot.ry,0,0,7);
+ const inner=x.createRadialGradient(pot.cx,pot.cy-pot.ry*0.4,20,pot.cx,pot.cy,pot.rx);
+ inner.addColorStop(0,'#fff1d6');inner.addColorStop(1,'#f7c98b');
+ x.fillStyle=inner;x.fill();x.lineWidth=10;x.strokeStyle='#d9480f';x.stroke();
+ x.beginPath();x.ellipse(pot.cx,pot.cy,pot.rx-8,pot.ry-8,0,0,7);
+ x.lineWidth=4;x.strokeStyle='rgba(255,255,255,.65)';x.stroke();
+ const cfg=LEVELS[Math.min(level,LEVELS.length-1)],tot=cfg.types*cfg.each;
+ const reveal=1-remain/Math.max(tot,1);
+ if(state==='play'&&reveal>0.45){
+  x.save();x.globalAlpha=Math.min(0.9,(reveal-0.45)*1.8);
+  x.font=(44+reveal*36)+'px "Apple Color Emoji",sans-serif';
+  x.fillText('🪿',pot.cx,pot.cy+pot.ry*0.34);x.restore();}
+ x.save();x.beginPath();x.ellipse(pot.cx,pot.cy,pot.rx-4,pot.ry-4,0,0,7);x.clip();
+ const r=itemR();
+ for(const o of [...items].sort((a,b)=>a.z-b.z)){
+  o.x+=(o.tx-o.x)*0.16;o.y+=(o.ty-o.y)*0.16;o.sq*=0.82;o.wob*=0.94;
+  const bob=Math.sin(now/420+o.wob)*1.6*(0.4+Math.min(o.wob,2));
+  drawItem(o,o.x,o.y+bob,r);
+ }
+ x.restore();x.restore();
+ for(const f of flying){
+  f.t=Math.min(1,f.t+0.055);
+  const e=1-Math.pow(1-f.t,3),px=f.fromX+(f.toX-f.fromX)*e,
+        py=f.fromY+(f.toY-f.fromY)*e-Math.sin(e*Math.PI)*70;
+  f.o.sq=Math.sin(f.t*Math.PI)*0.8;f.o.rot*=0.9;
+  drawItem(f.o,px,py,r+(slotW*0.42-r)*e);
+  if(f.t>=1&&!f.done){f.done=true;land(f);}
+ }
+ flying=flying.filter(f=>!f.done);
+ const tw=slotW*7,sx=(W-tw)/2;
+ rr(sx-7,trayY-7,tw+14,slotW+14,20);x.fillStyle='rgba(122,59,18,.92)';x.fill();
+ for(let i=0;i<7;i++){
+  rr(sx+slotW*i+3,trayY+3,slotW-6,slotW-6,14);
+  x.fillStyle=tray.length>=6?'#ffe3e3':'#fff7e8';x.fill();
+  if(tray[i]){tray[i].sq*=0.85;const p=slotPos(i);drawItem(tray[i],p.x,p.y,slotW*0.42);}
+ }
+ x.font='700 13px "PingFang SC",sans-serif';
+ x.fillStyle=tray.length>=6?'#c92a2a':'#a05a2c';
+ x.fillText(tray.length>=6?'⚠ 槽快满了！凑不出 3 个就输':'槽 '+tray.length+' / 7',W/2,trayY-24);
+ for(const b of btns){
+  const dis=(b.id==='out'&&props.out<=0)||(b.id==='hint'&&props.hint<=0);
+  rr(b.x,b.y,b.w,b.h,24);x.fillStyle=dis?'#e8dccb':'#fff';x.fill();
+  x.lineWidth=2.5;x.strokeStyle=dis?'#d8c9ae':'#f2b950';x.stroke();
+  x.font='800 17px "PingFang SC",sans-serif';x.fillStyle=dis?'#b8a888':'#7a3b12';
+  const extra=b.id==='out'?' ×'+props.out:b.id==='hint'?' ×'+props.hint:'';
+  x.fillText(b.label+extra,b.x+b.w/2,b.y+b.h/2+1);
+ }
+ x.font='600 13px "PingFang SC",sans-serif';x.fillStyle='#b07a45';
+ x.fillText('重开这一锅',W/2,H-24);
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=0.14;p.life-=0.022;
+  x.globalAlpha=Math.max(p.life,0);x.beginPath();x.arc(p.x,p.y,p.r,0,7);
+  x.fillStyle=p.c;x.fill();}
+ x.globalAlpha=1;parts=parts.filter(p=>p.life>0);
+ for(const f of floats){const age=(now-f.t)/900;
+  x.globalAlpha=Math.max(1-age,0);x.font='900 24px "PingFang SC",sans-serif';
+  x.fillStyle=f.c;x.fillText(f.s,f.x,f.y-age*44);}
+ x.globalAlpha=1;floats=floats.filter(f=>now-f.t<900);
+ shake*=0.88;
+ if(state==='play')elapsed=(now-startT)/1000;
+ if(state==='win'||state==='fail')drawEnd(now);
+ requestAnimationFrame(draw);
+}
+function drawEnd(now){
+ const t=Math.min(1,(now-gooseT)/450),pop=1+Math.sin(t*Math.PI)*0.25;
+ x.fillStyle='rgba(60,30,10,.45)';x.fillRect(0,0,W,H);
+ const cw=Math.min(W-56,340),ch=330,cx=(W-cw)/2,cy=H/2-ch/2;
+ rr(cx,cy,cw,ch,32);x.fillStyle='#fffaf0';x.fill();x.textAlign='center';
+ x.save();x.translate(W/2,cy+104);x.scale(pop,pop);
+ x.font='104px "Apple Color Emoji",sans-serif';x.fillText('🪿',0,0);x.restore();
+ x.font='900 32px "PingFang SC",sans-serif';x.fillStyle='#7a3b12';
+ x.fillText(state==='win'?'抓到大鹅啦！':'槽满了，鹅跑了…',W/2,cy+196);
+ x.font='600 16px "PingFang SC",sans-serif';x.fillStyle='#a05a2c';
+ x.fillText(state==='win'?('用时 '+elapsed.toFixed(1)+' 秒 · 第 '+(level+1)+' 锅清空')
+  :'鹅：就这？下次留两格空位',W/2,cy+230);
+ const bw=210,bx=(W-bw)/2,by=cy+254;
+ rr(bx,by,bw,54,27);x.fillStyle='#e8590c';x.fill();
+ x.font='900 20px "PingFang SC",sans-serif';x.fillStyle='#fff';
+ x.fillText(state==='win'?'下一锅 →':'再抓一次',W/2,by+28);
+ drawEnd.btn={x:bx,y:by,w:bw,h:54};
+}
+function onTap(px,py){
+ audio();
+ if(state==='win'||state==='fail'){
+  const b=drawEnd.btn;
+  if(b&&px>b.x&&px<b.x+b.w&&py>b.y&&py<b.y+b.h)
+   newGame(state==='win'?level+1:level);
+  return;
+ }
+ for(const b of btns)if(px>b.x&&px<b.x+b.w&&py>b.y&&py<b.y+b.h){
+  if(b.id==='shake')doShake();else if(b.id==='out')doOut();else doHint();return;}
+ if(py>H-44&&Math.abs(px-W/2)<80){newGame(level);return;}
+ const r=itemR();
+ const hit=[...items].filter(o=>Math.hypot(o.x-px,o.y-py)<r*1.08)
+  .sort((a,b)=>b.z-a.z)[0];
+ if(hit){
+  if(tray.length+flying.length>=7){say('槽满了！先凑 3 个或移出');vib(40);return;}
+  pick(hit);
+ }else{burst(px,py,'#f2b950',5);tone(400,300,0.07,'sine',0.05);}
+}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();onTap(e.clientX,e.clientY);});
+rs();newGame(0);requestAnimationFrame(draw);
+window.G={get items(){return items},get tray(){return tray},
+ get state(){return state},get level(){return level},
+ pick,doShake,doOut,doHint,newGame,onTap};
 </script></body></html>
