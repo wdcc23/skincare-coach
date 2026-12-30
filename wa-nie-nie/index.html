@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>挖捏捏·大鹅在几层？</title><style>*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{background:#2b1a12;font-family:system-ui,sans-serif;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none}</style></head><body><canvas id="c"></canvas><script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');let W,H,DPR;
+function rs(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;x.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',rs);rs();
+// 借鉴:抓大鹅一锅满屏+收集大鹅;捏捏乐按压陷落回弹+咔嚓裂壳流心ASMR;流心咸鸭蛋满屏主体极简
+const layers=[
+ {name:'草莓奶油层',c1:'#ffb7c9',c2:'#ff8fab',dot:'#fff0f3',item:'🍓',hp:1},
+ {name:'抹茶脆皮层',c1:'#a7d7a0',c2:'#6fbf73',dot:'#eaffea',item:'🍵',hp:1},
+ {name:'巧克力层',c1:'#8a5a3b',c2:'#5f3a22',dot:'#c68b59',item:'🍫',hp:2},
+ {name:'芋泥流心层',c1:'#cdb4f6',c2:'#9d7bea',dot:'#f1eaff',item:'🍠',hp:2},
+ {name:'蜂蜜焦糖层',c1:'#ffd166',c2:'#f59e0b',dot:'#fff3c4',item:'🍯',hp:2},
+ {name:'蓝莓果冻层',c1:'#8ecae6',c2:'#4361ee',dot:'#e0f2ff',item:'🫐',hp:3},
+ {name:'金蛋宝藏层',c1:'#ffe29a',c2:'#ffb703',dot:'#fffbe6',item:'🥚',hp:3},
+];
+let depth=0,digs=0,found=[],parts=[],floats=[],press=null,shake=0,goose=0,msg='点哪里，挖哪里！',msgT=0,cracks=[];
+let tiles=[];
+function newLayer(){tiles=[];const cols=4,rows=5;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)tiles.push({c,r,hp:layers[depth%layers.length].hp,max:layers[depth%layers.length].hp,gone:false,sq:0,seed:Math.random()*9});cracks=[]}
+newLayer();
+let AC;function audio(){if(!AC)AC=new (AudioContext||webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function squish(big){try{const a=audio(),t=a.currentTime;
+ // 捏捏:低频噗 + 噪声咔嚓 + 啵
+ const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(big?180:260+Math.random()*80,t);o.frequency.exponentialRampToValueAtTime(70,t+.18);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.25);
+ const len=a.sampleRate*.08,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+ const n=a.createBufferSource();n.buffer=buf;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=1800;const ng=a.createGain();ng.gain.value=big?.5:.28;n.connect(f).connect(ng).connect(a.destination);n.start(t);
+ const o2=a.createOscillator(),g2=a.createGain();o2.type='triangle';o2.frequency.setValueAtTime(700+Math.random()*300,t+.02);o2.frequency.exponentialRampToValueAtTime(1200,t+.12);g2.gain.setValueAtTime(.18,t+.02);g2.gain.exponentialRampToValueAtTime(.001,t+.15);o2.connect(g2).connect(a.destination);o2.start(t+.02);o2.stop(t+.16);
+}catch(e){}}
+function layout(){const top=H*.225,bottom=H*.90,gw=W*.94,gx=(W-gw)/2,gh=bottom-top;return{gx,top,gw,gh,tw:gw/4,th:gh/5}}
+function dig(px,py){const L=layout();if(py>H*.92){depth=0;digs=0;found=[];goose=0;newLayer();msg='重新挖！大鹅在几层？';return}
+ const c=Math.floor((px-L.gx)/L.tw),r=Math.floor((py-L.top)/L.th);if(c<0||c>3||r<0||r>4)return;
+ const t=tiles[r*4+c];press={x:px,y:py,t:performance.now()};t.sq=1;shake=6;digs++;squish(false);navigator.vibrate&&navigator.vibrate(18);
+ for(let i=0;i<14;i++)parts.push({x:px,y:py,vx:(Math.random()-.5)*7,vy:-Math.random()*6-1,s:4+Math.random()*9,c:layers[depth%layers.length].c2,life:1});
+ if(t.gone){floats.push({x:px,y:py-20,s:'噗~',life:1});return}
+ t.hp--;cracks.push({x:px,y:py,a:Math.random()*6.28,l:30+Math.random()*40});
+ if(t.hp<=0){t.gone=true;squish(true);navigator.vibrate&&navigator.vibrate([30,30,50]);
+  const lay=layers[depth%layers.length];
+  if(Math.random()<.28){found.push(lay.item);floats.push({x:px,y:py-30,s:lay.item+' +1',life:1});msg='挖到'+lay.item+'！继续往下！'}
+  else floats.push({x:px,y:py-30,s:'咔嚓!',life:1});
+  if(tiles.every(v=>v.gone)){depth++;msg='第'+(depth+1)+'层 · '+layers[depth%layers.length].name;
+   if(depth%7===0){goose++;found.push('🪿');msg='🪿 挖到大鹅啦！第'+goose+'只！';squish(true)}
+   setTimeout(newLayer,350)}
+ }else floats.push({x:px,y:py-30,s:'再捏一下!',life:1});
+ msgT=performance.now()}
+cv.addEventListener('pointerdown',e=>dig(e.clientX,e.clientY));
+function rr(a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
+function draw(now){requestAnimationFrame(draw);
+ // 背景锅/桌面
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fff3e2');g.addColorStop(.55,'#ffd9b8');g.addColorStop(1,'#8a5a3b');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.save();if(shake>0){x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85;if(shake<.3)shake=0}
+ // 标题
+ x.textAlign='center';x.fillStyle='#5f3a22';x.font='900 '+Math.min(44,W*.11)+'px system-ui';x.fillText('挖捏捏🪿',W/2,H*.075);
+ x.font='700 '+Math.min(20,W*.05)+'px system-ui';x.fillStyle='#8a5a3b';x.fillText('大鹅藏在第几层？点哪里挖哪里',W/2,H*.115);
+ // 计数
+ x.fillStyle='rgba(255,255,255,.85)';rr(W*.06,H*.135,W*.88,H*.045,999);x.fill();x.fillStyle='#5f3a22';x.font='800 '+Math.min(18,W*.045)+'px system-ui';
+ x.fillText('第 '+(depth+1)+' 层 · '+layers[depth%layers.length].name+'   挖了 '+digs+' 下   🪿×'+goose,W/2,H*.166);
+ const L=layout(),lay=layers[depth%layers.length];
+ // 大锅
+ x.fillStyle='#3d2b1f';rr(L.gx-10,L.top-10,L.gw+20,L.gh+24,36);x.fill();x.fillStyle='rgba(255,255,255,.18)';rr(L.gx-10,L.top-10,L.gw+20,18,18);x.fill();
+ for(const t of tiles){const tx=L.gx+t.c*L.tw,ty=L.top+t.r*L.th;t.sq*=.88;const sq=t.sq;
+  if(t.gone){x.fillStyle='#2b1a12';rr(tx+5,ty+5,L.tw-10,L.th-10,22);x.fill();x.font=(L.tw*.42)+'px system-ui';x.fillText(depth%7===6?'🪿':'✨',tx+L.tw/2,ty+L.th*.68);continue}
+  const gg=x.createLinearGradient(tx,ty,tx,ty+L.th);gg.addColorStop(0,lay.c1);gg.addColorStop(1,lay.c2);
+  x.save();x.translate(tx+L.tw/2,ty+L.th/2);x.scale(1+sq*.10,1-sq*.22);x.translate(-L.tw/2,-L.th/2);
+  x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=10;x.shadowOffsetY=5;x.fillStyle=gg;rr(4,4,L.tw-8,L.th-8,24);x.fill();x.shadowBlur=0;
+  x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(L.tw*.34,L.th*.28,L.tw*.20,L.th*.11,-.5,0,7);x.fill();
+  x.fillStyle=lay.dot;for(let i=0;i<5;i++){x.beginPath();x.arc(L.tw*(.2+((t.seed+i*37)%60)/100),L.th*(.25+((t.seed*3+i*29)%55)/100),3.5,0,7);x.fill()}
+  // 表情
+  x.fillStyle='#5f3a22';x.font='900 '+(L.tw*.30)+'px system-ui';x.fillText(t.hp<t.max?'😖':'😊',L.tw/2,L.th*.62);
+  if(t.max>1){x.font='800 13px system-ui';x.fillStyle='rgba(255,255,255,.9)';x.fillText('♥'.repeat(t.hp),L.tw/2,L.th*.85)}
+  x.restore()}
+ // 裂纹
+ x.strokeStyle='rgba(60,30,15,.65)';x.lineWidth=2;for(const k of cracks){x.beginPath();x.moveTo(k.x,k.y);for(let i=1;i<5;i++)x.lineTo(k.x+Math.cos(k.a+i)*k.l*i/4,k.y+Math.sin(k.a+i*1.3)*k.l*i/4);x.stroke()}
+ // 粒子
+ parts=parts.filter(p=>p.life>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.life-=.03;x.globalAlpha=p.life;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fill()}x.globalAlpha=1;
+ floats=floats.filter(f=>f.life>0);for(const f of floats){f.y-=1.2;f.life-=.02;x.globalAlpha=f.life;x.font='900 30px system-ui';x.lineWidth=5;x.strokeStyle='#fff';x.strokeText(f.s,f.x,f.y);x.fillStyle='#e63946';x.fillText(f.s,f.x,f.y)}x.globalAlpha=1;
+ // 收集栏+消息+重来
+ x.fillStyle='rgba(255,255,255,.9)';rr(W*.06,H*.905,W*.58,H*.05,999);x.fill();x.fillStyle='#5f3a22';x.font='700 17px system-ui';x.textAlign='left';x.fillText('收集 '+(found.slice(-8).join('')||'—'),W*.10,H*.938);x.textAlign='center';
+ x.fillStyle='#e63946';rr(W*.68,H*.905,W*.26,H*.05,999);x.fill();x.fillStyle='#fff';x.font='900 19px system-ui';x.fillText('重来',W*.81,H*.94);
+ if(msg){x.font='900 '+Math.min(24,W*.06)+'px system-ui';x.lineWidth=6;x.strokeStyle='rgba(255,255,255,.95)';const yy=H*.205;x.strokeText(msg,W/2,yy);x.fillStyle='#c2185b';x.fillText(msg,W/2,yy)}
+ x.restore()}
+requestAnimationFrame(draw);
+</script></body></html>
